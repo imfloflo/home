@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Maquette 3D — (Export STL &amp; 3MF)</title>
+  <title>Maquette 3D — Commune de S (Export STL &amp; 3MF)</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -146,10 +146,10 @@
       </div>
       <div class="min-w-0">
         <h1 class="text-xs sm:text-sm font-bold text-slate-50 truncate">
-          Maison S
+          Maison S — Commune de S
         </h1>
         <p class="text-[11px] text-slate-300 truncate">
-          Avenue de V • 142,52 m² hab. + 38,40 m² garage •
+          Avenue de V • 142,52 m² hab. + 38,40 m² garage • Terrasse 3,60 m (60×60)
         </p>
       </div>
     </div>
@@ -4288,77 +4288,58 @@
       }
 
       {
-        const pendant = new THREE.Group();
-        pendant.position.set(16.02, 0, 2.15);
+        const drumPendant = new THREE.Group();
+        drumPendant.position.set(16.02, 0, 2.22);
+        ch3Group.add(drumPendant);
 
-        const cordMat = new THREE.MeshStandardMaterial({ color: 0xf0eee8, roughness: 0.65 });
-        const shadeOutMat = new THREE.MeshStandardMaterial({
+        const canopy = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.055, 0.02, 16), whiteWoodMat);
+        canopy.position.y = 2.49;
+        const cord = new THREE.Mesh(new THREE.CylinderGeometry(0.005, 0.005, 0.24, 8), whiteWoodMat);
+        cord.position.y = 2.37;
+        drumPendant.add(canopy, cord);
+
+        const drumOutMat = new THREE.MeshStandardMaterial({
           map: createPerforatedDrumTexture(),
-          color: 0xffffff,
-          roughness: 0.82,
-          metalness: 0.04,
+          roughness: 0.78,
           side: THREE.FrontSide
         });
-        const shadeGoldMat = new THREE.MeshStandardMaterial({
+        const drumInMat = new THREE.MeshStandardMaterial({
           map: createGoldFoilTexture(),
-          color: 0xf3c65d,
           roughness: 0.28,
-          metalness: 0.78,
-          emissive: 0x8a5612,
-          emissiveIntensity: 0.28,
+          metalness: 0.72,
+          emissive: 0xffb84d,
+          emissiveIntensity: 0.22,
           side: THREE.BackSide
         });
         const bulbMat = new THREE.MeshStandardMaterial({
-          color: 0xfff8e7,
-          emissive: 0xffd28a,
+          color: 0xfff7e0,
+          emissive: 0xffcf7a,
           emissiveIntensity: 0.45,
           roughness: 0.2
         });
         carNightGlowMats.push(
-          { mat: bulbMat,      day: 0.45, night: 2.6 },
-          { mat: shadeGoldMat, day: 0.28, night: 1.15 }
+          { mat: drumInMat, day: 0.22, night: 1.45 },
+          { mat: bulbMat,   day: 0.45, night: 3.0 }
         );
 
-        // Rosace plafond (y = 2,50) et câble de suspension
-        const canopy = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.055, 0.02, 16), cordMat);
-        canopy.position.y = 2.49;
-        const cord = new THREE.Mesh(new THREE.CylinderGeometry(0.006, 0.006, 0.26, 8), cordMat);
-        cord.position.y = 2.36;
-        pendant.add(canopy, cord);
-
-        // Abat-jour cylindrique tambour blanc cassé extérieur / doré-cuivré intérieur
-        const shadeR = 0.25, shadeH = 0.21, shadeY = 2.15;
-        const outerDrum = new THREE.Mesh(new THREE.CylinderGeometry(shadeR, shadeR, shadeH, 32, 1, true), shadeOutMat);
-        outerDrum.position.y = shadeY;
-        outerDrum.castShadow = true;
-
-        const innerDrum = new THREE.Mesh(new THREE.CylinderGeometry(shadeR - 0.006, shadeR - 0.006, shadeH, 32, 1, true), shadeGoldMat);
-        innerDrum.position.y = shadeY;
-
-        const rimGeom = new THREE.TorusGeometry(shadeR - 0.003, 0.004, 6, 32);
-        const topRim = new THREE.Mesh(rimGeom, cordMat);
-        topRim.rotation.x = Math.PI / 2;
-        topRim.position.y = shadeY + shadeH * 0.5;
-        const botRim = new THREE.Mesh(rimGeom, cordMat);
-        botRim.rotation.x = Math.PI / 2;
-        botRim.position.y = shadeY - shadeH * 0.5;
-
-        const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.042, 14, 12), bulbMat);
-        bulb.position.y = shadeY + 0.02;
-
-        pendant.add(outerDrum, innerDrum, topRim, botRim, bulb);
-        ch3Group.add(pendant);
+        const shadeOut = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.24, 0.23, 32, 1, true), drumOutMat);
+        shadeOut.position.y = 2.15;
+        shadeOut.castShadow = true;
+        const shadeIn = new THREE.Mesh(new THREE.CylinderGeometry(0.236, 0.236, 0.228, 32, 1, true), drumInMat);
+        shadeIn.position.y = 2.15;
+        const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.042, 12, 10), bulbMat);
+        bulb.position.y = 2.18;
+        drumPendant.add(shadeOut, shadeIn, bulb);
       }
 
-      // 7. CÔTÉ FACE AU LIT (AILE 45°) : COMMODE BLANCHE 3 TIROIRS + TV NOIRE, CHAMBRANLES BOIS CLAIR & FINITIONS
+      // 7. Commode blanche 3 tiroirs (tiroir haut vitré dépoli) & TV écran plat noir face au lit (mur NE 45°)
       {
-        // Sous-repère local aligné avec les murs à 45° de la suite : (lx, ly, lz) === (u, y, v)
         const ch3UV = new THREE.Group();
         ch3UV.position.set(17.05, 0, 0);
         ch3UV.rotation.y = -Math.PI / 4;
         ch3Group.add(ch3UV);
 
-        const addCh3UVMesh = (geom, material, x, y, z, rx = 0, ry = 0, rz = 0, parent = ch3UV) => {
+        const addUVMesh = (geom, material, x, y, z, rx = 0, ry = 0, rz = 0, parent = ch3UV) => {
           const m = new THREE.Mesh(geom, material);
           m.position.set(x, y, z);
           m.rotation.set(rx, ry, rz);
@@ -4368,144 +4349,803 @@
           return m;
         };
 
-        // Matériaux dédiés (commode BRIMNES, verre dépoli, TV noire, encadrements bois clair)
-        const frostedGlassMat = new THREE.MeshPhysicalMaterial({
-          color: 0xdbe3e6,
+        const frostedMat = new THREE.MeshPhysicalMaterial({
+          color: 0xd9e1e6,
           transparent: true,
           opacity: 0.62,
-          roughness: 0.52,
-          metalness: 0.04
+          roughness: 0.45,
+          metalness: 0.08
         });
-        const drawerShadowMat = new THREE.MeshStandardMaterial({ color: 0x5c6368, roughness: 0.85 });
-        const tvChassisMat    = new THREE.MeshStandardMaterial({ color: 0x16181c, roughness: 0.42, metalness: 0.28 });
-        const tvScreenMat     = new THREE.MeshStandardMaterial({ color: 0x0c0f14, roughness: 0.10, metalness: 0.46 });
-        const naturalOakMat   = new THREE.MeshStandardMaterial({ color: 0xd4b68c, roughness: 0.68 });
-        const switchWhiteMat  = new THREE.MeshStandardMaterial({ color: 0xf6f6f3, roughness: 0.45 });
-        const darkSlotMat     = new THREE.MeshStandardMaterial({ color: 0x25282e, roughness: 0.55 });
+        const tvBodyMat = new THREE.MeshStandardMaterial({ color: 0x16191e, roughness: 0.42, metalness: 0.25 });
+        const tvScreenMat = new THREE.MeshStandardMaterial({ color: 0x0e1116, roughness: 0.12, metalness: 0.45 });
+        const woodTrimMat = new THREE.MeshStandardMaterial({ color: 0xd6b88e, roughness: 0.68 });
 
-        // 7a. Commode blanche 3 tiroirs style BRIMNES (tiroir haut vitré dépoli) contre le mur NE 45° (v = 0,33)
-        //     Placée à gauche de la porte de la salle de bain parentale, face au pied du lit (+v)
-        {
-          const cU = 2.13, cV = 0.535, cW = 0.78, cH = 0.95, cD = 0.41;
-          const baseY = 0.008;
+        // Commode blanche style BRIMNES (L = 0,78 m, H = 0,95 m, P = 0,42 m) contre le mur NE 45° (v = 0,32)
+        const dU = 1.82, dV = 0.56, dW = 0.78, dH = 0.95, dD = 0.42;
+        addUVMesh(new THREE.BoxGeometry(dW, dH, dD), whiteWoodMat, dU, 0.008 + dH * 0.5, dV);
+        // Tiroir supérieur avec panneau vitré dépoli + 2 tiroirs moulurés blancs
+        const fZ = dV + dD * 0.5 + 0.006;
+        addUVMesh(new THREE.BoxGeometry(dW - 0.04, 0.24, 0.014), whiteWoodMat, dU, 0.80, fZ);
+        addUVMesh(new THREE.BoxGeometry(dW - 0.14, 0.15, 0.018), frostedMat,   dU, 0.80, fZ + 0.003);
+        [0.50, 0.22].forEach(dy => {
+          addUVMesh(new THREE.BoxGeometry(dW - 0.04, 0.25, 0.014), whiteWoodMat,   dU, dy, fZ);
+          addUVMesh(new THREE.BoxGeometry(dW - 0.14, 0.16, 0.016), whiteRecessMat, dU, dy, fZ + 0.002);
+          addUVMesh(new THREE.BoxGeometry(0.14, 0.018, 0.016),     whiteWoodMat,   dU, dy + 0.105, fZ + 0.010);
+        });
 
-          // Corps blanc & plinthe basse légèrement en retrait
-          addCh3UVMesh(new THREE.BoxGeometry(cW, cH - 0.07, cD - 0.02), whiteWoodMat, cU, baseY + 0.07 + (cH - 0.07) * 0.5, cV - 0.01);
-          addCh3UVMesh(new THREE.BoxGeometry(cW - 0.02, 0.07, cD - 0.05), whiteWoodMat, cU, baseY + 0.035, cV - 0.02);
-          // Plateau supérieur blanc
-          addCh3UVMesh(new THREE.BoxGeometry(cW + 0.008, 0.024, cD + 0.006), whiteWoodMat, cU, baseY + cH - 0.012, cV);
+        // Téléviseur grand écran plat noir posé sur la commode face au lit
+        const tvBaseY = 0.008 + dH;
+        addUVMesh(new THREE.BoxGeometry(0.42, 0.016, 0.18), tvBodyMat,   dU, tvBaseY + 0.008, dV + 0.02);
+        addUVMesh(new THREE.BoxGeometry(0.08, 0.09, 0.04),  tvBodyMat,   dU, tvBaseY + 0.055, dV);
+        addUVMesh(new THREE.BoxGeometry(1.02, 0.58, 0.032), tvBodyMat,   dU, tvBaseY + 0.36,  dV + 0.01);
+        addUVMesh(new THREE.BoxGeometry(0.98, 0.54, 0.008), tvScreenMat, dU, tvBaseY + 0.36,  dV + 0.028);
 
-          const frontZ = cV + cD * 0.5;
-
-          // Tiroir bas (y = 0,08..0,34) & tiroir central (y = 0,36..0,62) : panneaux blancs moulurés + poignées blanches
-          [baseY + 0.21, baseY + 0.49].forEach(dy => {
-            addCh3UVMesh(new THREE.BoxGeometry(cW - 0.02, 0.26, 0.018), whiteWoodMat, cU, dy, frontZ - 0.004);
-            addCh3UVMesh(new THREE.BoxGeometry(cW - 0.14, 0.16, 0.008), whiteRecessMat, cU, dy, frontZ + 0.004);
-            // Poignée barre blanche en haut de façade
-            addCh3UVMesh(new THREE.BoxGeometry(0.14, 0.014, 0.022), whiteWoodMat, cU, dy + 0.095, frontZ + 0.014);
-          });
-
-          // Tiroir supérieur (y = 0,64..0,90) : cadre blanc + vitre centrale dépolie translucide
-          const topY = baseY + 0.77;
-          const dw = cW - 0.02, dh = 0.25, rail = 0.044;
-          // Fond sombre intérieur visible par transparence derrière le verre dépoli
-          addCh3UVMesh(new THREE.BoxGeometry(dw - rail * 1.8, dh - rail * 1.8, 0.010), drawerShadowMat, cU, topY, frontZ - 0.016);
-          // 4 traverses du cadre blanc du tiroir vitré
-          addCh3UVMesh(new THREE.BoxGeometry(dw, rail, 0.018), whiteWoodMat, cU, topY + dh * 0.5 - rail * 0.5, frontZ - 0.004);
-          addCh3UVMesh(new THREE.BoxGeometry(dw, rail, 0.018), whiteWoodMat, cU, topY - dh * 0.5 + rail * 0.5, frontZ - 0.004);
-          addCh3UVMesh(new THREE.BoxGeometry(rail, dh, 0.018), whiteWoodMat, cU - dw * 0.5 + rail * 0.5, topY, frontZ - 0.004);
-          addCh3UVMesh(new THREE.BoxGeometry(rail, dh, 0.018), whiteWoodMat, cU + dw * 0.5 - rail * 0.5, topY, frontZ - 0.004);
-          // Panneau central en verre dépoli
-          const glassInset = new THREE.Mesh(new THREE.BoxGeometry(dw - rail * 1.9, dh - rail * 1.9, 0.008), frostedGlassMat);
-          glassInset.position.set(cU, topY, frontZ - 0.001);
-          ch3UV.add(glassInset);
-          // Poignée blanche du tiroir supérieur
-          addCh3UVMesh(new THREE.BoxGeometry(0.14, 0.014, 0.022), whiteWoodMat, cU, topY + dh * 0.5 - 0.022, frontZ + 0.014);
-
-          // 7b. Téléviseur écran plat noir posé sur la commode blanche, face au lit (+v)
-          const tvGrp = new THREE.Group();
-          tvGrp.position.set(cU - 0.01, baseY + cH, cV - 0.02);
-          tvGrp.rotation.y = 0.04; // Très légère orientation naturelle vers le lit
-          ch3UV.add(tvGrp);
-
-          // Pied en V / arche noir posé sur le plateau de la commode
-          addCh3UVMesh(new THREE.BoxGeometry(0.42, 0.012, 0.042), tvChassisMat, 0, 0.008,  0.075, 0, 0, 0, tvGrp);
-          addCh3UVMesh(new THREE.BoxGeometry(0.10, 0.012, 0.14),  tvChassisMat, -0.17, 0.008, 0.02, 0,  0.32, 0, tvGrp);
-          addCh3UVMesh(new THREE.BoxGeometry(0.10, 0.012, 0.14),  tvChassisMat,  0.17, 0.008, 0.02, 0, -0.32, 0, tvGrp);
-          addCh3UVMesh(new THREE.BoxGeometry(0.14, 0.075, 0.032), tvChassisMat, 0, 0.045, -0.02, 0, 0, 0, tvGrp);
-
-          // Châssis & dalle vitrée noire grand écran (0,90 × 0,53 m)
-          addCh3UVMesh(new THREE.BoxGeometry(0.90, 0.53, 0.030), tvChassisMat, 0, 0.335, -0.015, 0, 0, 0, tvGrp);
-          addCh3UVMesh(new THREE.BoxGeometry(0.875, 0.505, 0.008), tvScreenMat, 0, 0.335,  0.002, 0, 0, 0, tvGrp);
-        }
-
-        // 7c. Encadrements / chambranles en bois naturel clair des portes à galandage (Bains parentale & Dressing)
-        //     Sur la cloison u = 2,70 (pure finition décorative dans furnitureGroup, sans toucher aux murs porteurs)
-        function addWoodDoorCasing(v0, v1, addPocketEdge = false) {
-          const trimW = 0.076;
-          const trimT = 0.016;
-          const doorH = 2.04;
-          const openW = v1 - v0;
+        // 8. Encadrements de portes en bois clair vers la salle de bain parentale & le dressing (cloison u = 2,70)
+        const addWoodDoorTrimUV = (v0, v1, withPocketEdge = false) => {
+          const trimW = 0.072, trimT = 0.016, doorH = 2.04, uFace = 2.654;
           const vMid = (v0 + v1) * 0.5;
-          const uFace = 2.652; // Face côté Chambre 3 de la cloison (u = 2,66)
-
-          // Montants verticaux & linteau bois naturel côté Chambre 3
-          addCh3UVMesh(new THREE.BoxGeometry(trimT, doorH + trimW, trimW), naturalOakMat, uFace, 0.008 + (doorH + trimW) * 0.5, v0 - trimW * 0.5);
-          addCh3UVMesh(new THREE.BoxGeometry(trimT, doorH + trimW, trimW), naturalOakMat, uFace, 0.008 + (doorH + trimW) * 0.5, v1 + trimW * 0.5);
-          addCh3UVMesh(new THREE.BoxGeometry(trimT, trimW, openW + trimW * 2), naturalOakMat, uFace, 0.008 + doorH + trimW * 0.5, vMid);
-
-          // Habillage intérieur de l'embrasure (épaisseur cloison 0,08 m)
-          addCh3UVMesh(new THREE.BoxGeometry(0.088, doorH, 0.014), naturalOakMat, 2.70, 0.008 + doorH * 0.5, v0 + 0.007);
-          addCh3UVMesh(new THREE.BoxGeometry(0.088, doorH, 0.014), naturalOakMat, 2.70, 0.008 + doorH * 0.5, v1 - 0.007);
-          addCh3UVMesh(new THREE.BoxGeometry(0.088, 0.014, openW), naturalOakMat, 2.70, 0.008 + doorH - 0.007, vMid);
-
-          // Tranche visible de la porte coulissante blanche rentrée dans le galandage (poignée cuvette chromée)
-          if (addPocketEdge) {
-            addCh3UVMesh(new THREE.BoxGeometry(0.040, doorH - 0.02, 0.032), whiteWoodMat, 2.70, 0.008 + doorH * 0.5, v1 - 0.030);
-            const pull = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.016, 0.044, 12), mat.chrome);
-            pull.rotation.z = Math.PI / 2;
-            pull.position.set(2.70, 1.02, v1 - 0.038);
-            ch3UV.add(pull);
+          addUVMesh(new THREE.BoxGeometry(trimT, doorH + trimW, trimW), woodTrimMat, uFace, 0.008 + (doorH + trimW) * 0.5, v0 - trimW * 0.5);
+          addUVMesh(new THREE.BoxGeometry(trimT, doorH + trimW, trimW), woodTrimMat, uFace, 0.008 + (doorH + trimW) * 0.5, v1 + trimW * 0.5);
+          addUVMesh(new THREE.BoxGeometry(trimT, trimW, (v1 - v0) + trimW * 2), woodTrimMat, uFace, 0.008 + doorH + trimW * 0.5, vMid);
+          if (withPocketEdge) {
+            // Tranche de porte à galandage entrouverte + poignée cuvette chromée
+            addUVMesh(new THREE.BoxGeometry(0.042, doorH - 0.02, 0.036), whiteWoodMat, 2.70, 0.008 + (doorH - 0.02) * 0.5, v0 + 0.018);
+            addUVMesh(new THREE.BoxGeometry(0.046, 0.11, 0.012), mat.chrome, 2.70, 1.02, v0 + 0.036);
           }
-        }
+        };
+        addWoodDoorTrimUV(0.68, 1.51, false); // Accès salle de bain parentale
+        addWoodDoorTrimUV(2.76, 3.62, true);  // Accès dressing
 
-        addWoodDoorCasing(0.68, 1.51, false); // Accès Salle de bain parentale (gauche sur la photo)
-        addWoodDoorCasing(2.76, 3.62, true);  // Accès Dressing (centre sur la photo)
+        // Interrupteurs / thermostat blancs à gauche du dressing
+        addUVMesh(new THREE.BoxGeometry(0.012, 0.082, 0.082), whiteWoodMat, 2.654, 1.32, 3.84);
+        addUVMesh(new THREE.BoxGeometry(0.012, 0.082, 0.082), whiteWoodMat, 2.654, 1.16, 3.84);
+      }
 
-        // 7d. Thermostat / interrupteurs blancs superposés sur le mur à gauche du dressing (u = 2,654, v = 2,52)
-        addCh3UVMesh(new THREE.BoxGeometry(0.014, 0.082, 0.082), switchWhiteMat, 2.654, 1.32, 2.52);
-        addCh3UVMesh(new THREE.BoxGeometry(0.012, 0.082, 0.082), switchWhiteMat, 2.654, 1.15, 2.52);
-
-        // Double interrupteur blanc près de la porte d'entrée de la chambre (mur Ouest/Sud)
-        const entrySw = new THREE.Mesh(new THREE.BoxGeometry(0.012, 0.145, 0.082), switchWhiteMat);
-        entrySw.position.set(14.626, 1.15, 4.06);
-        ch3Group.add(entrySw);
-
-        // 7e. Grille de ventilation rectangulaire blanche au plafond près de la porte d'entrée
-        const ventGrp = new THREE.Group();
-        ventGrp.position.set(14.94, 2.494, 4.16);
-        ventGrp.rotation.y = -0.56;
-        ch3Group.add(ventGrp);
-        ventGrp.add(new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.012, 0.11), switchWhiteMat));
-        for (let k = -2; k <= 2; k++) {
-          const slat = new THREE.Mesh(new THREE.BoxGeometry(0.30, 0.014, 0.010), darkSlotMat);
-          slat.position.set(0, -0.002, k * 0.018);
-          ventGrp.add(slat);
-        }
+      // Grille d'aération rectangulaire blanche au plafond près de la porte d'entrée de la Chambre 3
+      {
+        const vent = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.012, 0.11), whiteWoodMat);
+        vent.position.set(14.98, 2.494, 4.18);
+        vent.rotation.y = -0.56;
+        ch3Group.add(vent);
       }
     }
 
     buildChambre3Interior();
 
-    // Placards encastrés
+    // Placards encastrés (Chambres 1, 2 et Dégagement)
     addFurnBox(3.55, 2.25, 0.56, 2.15, 1.125, 3.60, mCabinet);
     addFurnBox(2.05, 2.25, 0.56, 5.18, 1.125, 3.60, mCabinet);
     addFurnBox(3.15, 2.25, 0.56, 9.15, 1.125, 3.60, mCabinet);
-    addFurnBox(0.56, 2.25, 2.95, 10.56, 1.125, 7.50, mCabinet);
 
-    // Sanitaires SDB 1, WC 1 & WC 2
-    addFurnBox(1.70, 0.55, 0.76, 5.25, 0.275, 0.72, mCeramic);
-    addFurnBox(1.00, 0.82, 0.48, 4.70, 0.41, 2.04, mCabinet);
+    // =========================================================================
+    // 10B-BIS-ENTREE. PLACARD DE L'ENTRÉE SUR MESURE (PORTES COULISSANTES
+    //                 NOIRES, BAS GRIS EFFET BÉTON & MIROIRS VERRIÈRE AU-DESSUS)
+    //                 Appartient uniquement à furnitureGroup (exclu STL/3MF)
+    // =========================================================================
+    function buildEntreeCloset() {
+      const closetGroup = new THREE.Group();
+      furnitureGroup.add(closetGroup);
+
+      const addClMesh = (geom, material, x, y, z, parent = closetGroup) => {
+        const m = new THREE.Mesh(geom, material);
+        m.position.set(x, y, z);
+        m.castShadow = true;
+        m.receiveShadow = true;
+        parent.add(m);
+        return m;
+      };
+
+      // 1. Texture procédurale gris béton ciré nuancé pour la partie basse des portes coulissantes
+      function createConcreteGreyPanelTexture() {
+        const sz = 256;
+        const c = document.createElement('canvas');
+        c.width = sz; c.height = sz;
+        const ctx = c.getContext('2d');
+
+        // Base gris moyen neutre
+        ctx.fillStyle = '#7e8186';
+        ctx.fillRect(0, 0, sz, sz);
+
+        let seed = 49107;
+        const rand = () => {
+          seed = (seed * 1664525 + 1013904223) >>> 0;
+          return seed / 4294967296;
+        };
+
+        // Effets nuagés / spatulés béton ciré (taches douces claires & anthracite)
+        for (let i = 0; i < 190; i++) {
+          const x = rand() * sz;
+          const y = rand() * sz;
+          const rx = 18 + rand() * 44;
+          const ry = 10 + rand() * 28;
+          const ang = (rand() - 0.5) * 0.9;
+          const light = rand() > 0.48;
+          ctx.fillStyle = light
+            ? `rgba(178, 182, 188, ${0.08 + rand() * 0.11})`
+            : `rgba(74, 78, 84, ${0.08 + rand() * 0.11})`;
+          ctx.beginPath();
+          ctx.ellipse(x, y, rx, ry, ang, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Micro-grain minéral fin
+        for (let i = 0; i < 6500; i++) {
+          const v = 95 + Math.floor(rand() * 68);
+          ctx.fillStyle = `rgba(${v},${v + 1},${v + 3},0.16)`;
+          ctx.fillRect(rand() * sz, rand() * sz, 2, 2);
+        }
+
+        const tex = new THREE.CanvasTexture(c);
+        tex.colorSpace = THREE.SRGBColorSpace;
+        tex.anisotropy = 4;
+        return tex;
+      }
+
+      // 2. Texture miroir clair réaliste (reflet lumineux doux de l'entrée + bande de lumière rasante)
+      function createClosetMirrorTexture() {
+        const w = 256, h = 512;
+        const c = document.createElement('canvas');
+        c.width = w; c.height = h;
+        const ctx = c.getContext('2d');
+
+        const bg = ctx.createLinearGradient(0, 0, w, h);
+        bg.addColorStop(0.00, '#ecebe7');
+        bg.addColorStop(0.45, '#e2e4e6');
+        bg.addColorStop(0.80, '#d8dad9');
+        bg.addColorStop(1.00, '#cfd2d5');
+        ctx.fillStyle = bg;
+        ctx.fillRect(0, 0, w, h);
+
+        // Reflet lumineux diagonal subtil (lumière venant de l'entrée/fenêtre)
+        ctx.fillStyle = 'rgba(255, 254, 248, 0.34)';
+        ctx.beginPath();
+        ctx.moveTo(0, h * 0.52);
+        ctx.lineTo(w, h * 0.72);
+        ctx.lineTo(w, h);
+        ctx.lineTo(0, h * 0.86);
+        ctx.closePath();
+        ctx.fill();
+
+        // Fin reflet spéculaire vertical
+        const sheen = ctx.createLinearGradient(0, 0, w, 0);
+        sheen.addColorStop(0.0, 'rgba(255,255,255,0.0)');
+        sheen.addColorStop(0.28, 'rgba(255,255,255,0.16)');
+        sheen.addColorStop(0.50, 'rgba(255,255,255,0.02)');
+        sheen.addColorStop(1.0, 'rgba(255,255,255,0.08)');
+        ctx.fillStyle = sheen;
+        ctx.fillRect(0, 0, w, h);
+
+        const tex = new THREE.CanvasTexture(c);
+        tex.colorSpace = THREE.SRGBColorSpace;
+        return tex;
+      }
+
+      const casingWhiteMat = new THREE.MeshStandardMaterial({ color: 0xf6f5f1, roughness: 0.85 });
+      const blackAluMat    = new THREE.MeshStandardMaterial({ color: 0x1a1c20, roughness: 0.36, metalness: 0.52 });
+      const concreteMat    = new THREE.MeshStandardMaterial({
+        map: createConcreteGreyPanelTexture(),
+        roughness: 0.68,
+        metalness: 0.05
+      });
+      const closetMirrorMat = new THREE.MeshStandardMaterial({
+        map: createClosetMirrorTexture(),
+        color: 0xf4f6f8,
+        roughness: 0.06,
+        metalness: 0.82
+      });
+
+      // Emprise du placard de l'entrée (aligné côté couloir exactement au même niveau que les meubles colonnes de la cuisine : Z = 5,65)
+      // X : 10,285 (dos adossé à la cuisine) -> 10,85 (façade coulissante vers l'entrée +X)
+      // Z : 5,65 (aligné au ras des meubles de la cuisine) -> 9,025 (mur façade Sud)
+      const xBack  = 10.285;
+      const xFront = 10.85;
+      const zMin   = 5.65;
+      const zMax   = 9.025;
+      const totalZ = zMax - zMin; // 3,375 m
+      const depthX = xFront - xBack; // 0,565 m
+      const yBase  = 0.008;
+      const hTotal = 2.488;
+      const zCenter = (zMin + zMax) * 0.5;
+      const xCenter = (xBack + xFront) * 0.5;
+
+      // 3. Caisson / niche blanche fermée proprement sur les côtés, le dos et le haut
+      addClMesh(new THREE.BoxGeometry(0.030, hTotal, totalZ), casingWhiteMat, xBack + 0.015, yBase + hTotal * 0.5, zCenter);  // Fond côté cuisine
+      addClMesh(new THREE.BoxGeometry(depthX, hTotal, 0.055), casingWhiteMat, xCenter, yBase + hTotal * 0.5, zMin + 0.0275); // Joue côté couloir (-Z, alignée sur les colonnes cuisine)
+      addClMesh(new THREE.BoxGeometry(depthX, hTotal, 0.040), casingWhiteMat, xCenter, yBase + hTotal * 0.5, zMax - 0.020);  // Joue côté mur Sud (+Z)
+      addClMesh(new THREE.BoxGeometry(depthX, 0.032, totalZ), casingWhiteMat, xCenter, yBase + hTotal - 0.016, zCenter);     // Dessus fermé
+      // Plinthe chêne clair assortie au sol en pied de joue côté couloir
+      addClMesh(
+        new THREE.BoxGeometry(depthX + 0.004, 0.085, 0.014),
+        new THREE.MeshStandardMaterial({ color: 0xc2ab8d, roughness: 0.72 }),
+        xCenter, yBase + 0.0425, zMin - 0.006
+      );
+
+      // 4. Double rail coulissant alu noir mat au sol et au plafond (sur l'ouverture intérieure Z = 5,705..8,985)
+      const openZ0 = zMin + 0.055;
+      const openZ1 = zMax - 0.040;
+      const openW  = openZ1 - openZ0; // 3,28 m
+      const openMidZ = (openZ0 + openZ1) * 0.5;
+
+      addClMesh(new THREE.BoxGeometry(0.078, 0.016, openW), blackAluMat, xFront - 0.042, yBase + 0.008, openMidZ);        // Rail bas noir
+      addClMesh(new THREE.BoxGeometry(0.078, 0.032, openW), blackAluMat, xFront - 0.042, yBase + hTotal - 0.048, openMidZ); // Rail haut noir
+
+      // 5. Trois vantaux coulissants en quinconce sur 2 rails (avant / arrière / avant), style verrière noire + bas béton gris + miroir haut
+      const leafCount = 3;
+      const overlap = 0.024;
+      const leafW = (openW + overlap * (leafCount - 1)) / leafCount; // ~0,984 m par vantail
+      const leafH = hTotal - 0.080; // Du rail bas au rail haut (~2,41 m)
+      const leafY0 = yBase + 0.016;
+      const leafT  = 0.022;
+
+      const kickH      = 0.092; // Bandeau bas noir mat épais
+      const concreteH  = 0.905; // Panneau plein gris béton ciré (partie basse)
+      const midRailH   = 0.026; // Traverse horizontale noire entre béton gris et miroir
+      const topRailH   = 0.028; // Traverse haute noire
+      const sideStileW = 0.032; // Montants verticaux poignée noirs de chaque côté
+      const mullionW   = 0.022; // Fin montant vertical noir divisant la partie haute miroir en 2
+      const mirrorH    = leafH - kickH - concreteH - midRailH - topRailH;
+
+      const xTrackFront = xFront - 0.022;
+      const xTrackBack  = xFront - 0.056;
+
+      for (let i = 0; i < leafCount; i++) {
+        const zStart = openZ0 + i * (leafW - overlap);
+        const zMid   = zStart + leafW * 0.5;
+        // Alternance rail avant / arrière (comme le décroché de profondeur visible sur la photo)
+        const xLeaf  = (i % 2 === 0) ? xTrackFront : xTrackBack;
+
+        const leafGrp = new THREE.Group();
+        leafGrp.position.set(xLeaf, leafY0, zMid);
+        closetGroup.add(leafGrp);
+
+        // Montants latéraux verticaux noirs (gauche & droite du vantail)
+        addClMesh(new THREE.BoxGeometry(leafT, leafH, sideStileW), blackAluMat, 0, leafH * 0.5, -leafW * 0.5 + sideStileW * 0.5, leafGrp);
+        addClMesh(new THREE.BoxGeometry(leafT, leafH, sideStileW), blackAluMat, 0, leafH * 0.5,  leafW * 0.5 - sideStileW * 0.5, leafGrp);
+
+        // Bandeau / plinthe basse noire + traverse centrale noire + traverse haute noire
+        const innerW = leafW - sideStileW * 2;
+        addClMesh(new THREE.BoxGeometry(leafT, kickH, innerW + 0.004), blackAluMat, 0, kickH * 0.5, 0, leafGrp);
+        const midRailY = kickH + concreteH + midRailH * 0.5;
+        addClMesh(new THREE.BoxGeometry(leafT, midRailH, innerW + 0.004), blackAluMat, 0, midRailY, 0, leafGrp);
+        addClMesh(new THREE.BoxGeometry(leafT, topRailH, innerW + 0.004), blackAluMat, 0, leafH - topRailH * 0.5, 0, leafGrp);
+
+        // Panneau bas plein gris effet béton ciré (d'un seul tenant sur la largeur du vantail)
+        addClMesh(
+          new THREE.BoxGeometry(0.014, concreteH + 0.004, innerW + 0.004),
+          concreteMat,
+          0, kickH + concreteH * 0.5, 0,
+          leafGrp
+        );
+
+        // Partie haute miroir clair + montant vertical noir central divisant le miroir en 2 panneaux verticaux
+        const mirrorY = kickH + concreteH + midRailH + mirrorH * 0.5;
+        addClMesh(
+          new THREE.BoxGeometry(0.012, mirrorH + 0.004, innerW + 0.004),
+          closetMirrorMat,
+          0, mirrorY, 0,
+          leafGrp
+        );
+        // Fin meneau vertical noir centré uniquement sur la zone miroir haute (exactement comme sur la photo)
+        addClMesh(
+          new THREE.BoxGeometry(leafT + 0.002, mirrorH + 0.004, mullionW),
+          blackAluMat,
+          0, mirrorY, 0,
+          leafGrp
+        );
+      }
+    }
+
+    buildEntreeCloset();
+
+    // =========================================================================
+    // 10B-TER. AMÉNAGEMENT INTÉRIEUR PERSONNALISÉ DE LA SALLE DE BAIN 1 (4,78 m²)
+    //          À côté de la Chambre 1 (X = 4.09..6.41, Z = 0.32..2.28)
+    //          Appartient uniquement à furnitureGroup (masquable & exclu STL/3MF)
+    // =========================================================================
+    function buildBains1Interior() {
+      const sdb1Group = new THREE.Group();
+      furnitureGroup.add(sdb1Group);
+
+      const addS1Mesh = (geom, material, x, y, z, rx = 0, ry = 0, rz = 0, parent = sdb1Group) => {
+        const m = new THREE.Mesh(geom, material);
+        m.position.set(x, y, z);
+        m.rotation.set(rx, ry, rz);
+        m.castShadow = true;
+        m.receiveShadow = true;
+        parent.add(m);
+        return m;
+      };
+
+      // --- Textures procédurales dédiées à la salle de bain 1 ---
+      // 1. Faïence blanche brillante à relief vagues 3D organiques (mur Nord + tablier baignoire)
+      function createWhiteWave3DTileTextures() {
+        const sz = 512;
+        const cCol = document.createElement('canvas');
+        cCol.width = sz; cCol.height = sz;
+        const ctx = cCol.getContext('2d');
+
+        const cBmp = document.createElement('canvas');
+        cBmp.width = sz; cBmp.height = sz;
+        const bCtx = cBmp.getContext('2d');
+
+        const colImg = ctx.createImageData(sz, sz);
+        const bmpImg = bCtx.createImageData(sz, sz);
+        const cd = colImg.data;
+        const bd = bmpImg.data;
+
+        for (let py = 0; py < sz; py++) {
+          const ny = (py / sz) * Math.PI * 2;
+          for (let px = 0; px < sz; px++) {
+            const nx = (px / sz) * Math.PI * 2;
+            // Ondulations organiques entrelacées type faïence vagues 3D blanche de la photo
+            const w1 = Math.sin(ny * 4.0 + Math.sin(nx * 2.0) * 1.45);
+            const w2 = Math.sin(ny * 2.0 - Math.cos(nx * 3.0) * 1.15) * 0.55;
+            const wave = (w1 + w2) / 1.55; // -1..1
+
+            // Fines lignes de joints horizontaux discrets
+            const isJoint = (py % 128) < 2;
+            const lum = isJoint ? 220 : Math.round(241 + wave * 12);
+            const bVal = isJoint ? 70 : Math.round(135 + wave * 105);
+
+            const idx = (py * sz + px) << 2;
+            cd[idx]     = Math.min(255, lum);
+            cd[idx + 1] = Math.min(255, lum);
+            cd[idx + 2] = Math.min(255, lum + 1);
+            cd[idx + 3] = 255;
+
+            bd[idx]     = Math.max(0, Math.min(255, bVal));
+            bd[idx + 1] = bd[idx];
+            bd[idx + 2] = bd[idx];
+            bd[idx + 3] = 255;
+          }
+        }
+
+        ctx.putImageData(colImg, 0, 0);
+        bCtx.putImageData(bmpImg, 0, 0);
+
+        const map = new THREE.CanvasTexture(cCol);
+        map.wrapS = map.wrapT = THREE.RepeatWrapping;
+        map.repeat.set(2.2, 2.2);
+        map.colorSpace = THREE.SRGBColorSpace;
+        map.anisotropy = 8;
+
+        const bumpMap = new THREE.CanvasTexture(cBmp);
+        bumpMap.wrapS = bumpMap.wrapT = THREE.RepeatWrapping;
+        bumpMap.repeat.set(2.2, 2.2);
+        bumpMap.anisotropy = 8;
+        return { map, bumpMap };
+      }
+
+      // 2. Reflet doux pour le grand miroir rond (fenêtre anthracite, sèche-serviettes & plante)
+      function createRoundMirrorReflectionTex() {
+        const sz = 256;
+        const c = document.createElement('canvas');
+        c.width = sz; c.height = sz;
+        const ctx = c.getContext('2d');
+        const bg = ctx.createLinearGradient(0, 0, sz, sz);
+        bg.addColorStop(0.0, '#e5ebef');
+        bg.addColorStop(0.55, '#d5dde3');
+        bg.addColorStop(1.0, '#c6cdd2');
+        ctx.fillStyle = bg;
+        ctx.fillRect(0, 0, sz, sz);
+
+        // Reflet léger de la fenêtre anthracite à gauche du miroir
+        ctx.fillStyle = 'rgba(56, 65, 74, 0.55)';
+        ctx.fillRect(18, 42, 68, 72);
+        ctx.fillStyle = 'rgba(244, 249, 255, 0.85)';
+        ctx.fillRect(28, 52, 48, 52);
+
+        // Reflet discret du sèche-serviettes blanc & serviette marron à droite
+        ctx.fillStyle = 'rgba(130, 96, 60, 0.45)';
+        ctx.fillRect(138, 66, 26, 118);
+        ctx.fillStyle = 'rgba(248, 248, 246, 0.65)';
+        for (let y = 76; y < 174; y += 11) {
+          ctx.fillRect(166, y, 44, 5);
+        }
+
+        // Reflet subtil de la plante verte suspendue
+        ctx.fillStyle = 'rgba(102, 148, 66, 0.45)';
+        ctx.beginPath();
+        ctx.ellipse(54, 134, 18, 26, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        const tex = new THREE.CanvasTexture(c);
+        tex.colorSpace = THREE.SRGBColorSpace;
+        return tex;
+      }
+
+      // 3. Tapis de bain blanc/crème texturé moelleux
+      function createFluffyWhiteMatTex() {
+        const sz = 256;
+        const c = document.createElement('canvas');
+        c.width = sz; c.height = sz;
+        const ctx = c.getContext('2d');
+        ctx.fillStyle = '#ece9e1';
+        ctx.fillRect(0, 0, sz, sz);
+        let seed = 48123;
+        const rand = () => {
+          seed = (seed * 1664525 + 1013904223) >>> 0;
+          return seed / 4294967296;
+        };
+        for (let i = 0; i < 12000; i++) {
+          const v = 220 + Math.floor(rand() * 34);
+          ctx.fillStyle = `rgb(${v},${v - 2},${v - 6})`;
+          ctx.fillRect(rand() * sz, rand() * sz, 2 + rand() * 3, 2 + rand() * 3);
+        }
+        const tex = new THREE.CanvasTexture(c);
+        tex.colorSpace = THREE.SRGBColorSpace;
+        return tex;
+      }
+
+      const waveTex = createWhiteWave3DTileTextures();
+      const waveWallMat = new THREE.MeshStandardMaterial({
+        map: waveTex.map,
+        bumpMap: waveTex.bumpMap,
+        bumpScale: 0.028,
+        roughness: 0.24,
+        metalness: 0.04
+      });
+      const glossyWhiteTileMat = new THREE.MeshStandardMaterial({ color: 0xf4f5f4, roughness: 0.22, metalness: 0.04 });
+      const sageCabinetMat     = new THREE.MeshStandardMaterial({ color: 0x67776c, roughness: 0.56, metalness: 0.04 });
+      const leatherPullMat     = new THREE.MeshStandardMaterial({ color: 0xc5936a, roughness: 0.68 });
+      const ceramicWhiteMat    = new THREE.MeshStandardMaterial({ color: 0xfafaf8, roughness: 0.18, metalness: 0.04 });
+      const birchWoodMat       = new THREE.MeshStandardMaterial({ color: 0xd8bd95, roughness: 0.68 });
+      const naturalOakTrimMat  = new THREE.MeshStandardMaterial({ color: 0xd4b68c, roughness: 0.68 });
+      const blackFrameMat      = new THREE.MeshStandardMaterial({ color: 0x1e2024, roughness: 0.36, metalness: 0.45 });
+      const whiteMetalMat      = new THREE.MeshStandardMaterial({ color: 0xf6f6f3, roughness: 0.34, metalness: 0.12 });
+      const darkSlotMat        = new THREE.MeshStandardMaterial({ color: 0x26292e, roughness: 0.72 });
+      const mirrorRoundMat     = new THREE.MeshStandardMaterial({
+        map: createRoundMirrorReflectionTex(),
+        color: 0xeaf0f5,
+        roughness: 0.06,
+        metalness: 0.78
+      });
+      const frostedDoorMat = new THREE.MeshPhysicalMaterial({
+        color: 0xdce4ea,
+        transparent: true,
+        opacity: 0.76,
+        roughness: 0.55,
+        metalness: 0.05
+      });
+      const clearGlassDoorMat = new THREE.MeshPhysicalMaterial({
+        color: 0xe6f0f6,
+        transparent: true,
+        opacity: 0.24,
+        roughness: 0.06,
+        metalness: 0.12,
+        depthWrite: false
+      });
+
+      // -----------------------------------------------------------------------
+      // 1. FAÏENCE MURALE BLANCHE (VAGUES 3D SUR MUR NORD DÉCOUPÉE AUTOUR DE LA FENÊTRE)
+      // -----------------------------------------------------------------------
+      // Mur Nord (z = 0,326), fenêtre exacte à x = 4,665..5,465, y = 1,40..2,15
+      addS1Mesh(new THREE.BoxGeometry(0.57, 2.48, 0.008), waveWallMat, 4.380, 1.248, 0.326); // Gauche fenêtre
+      addS1Mesh(new THREE.BoxGeometry(0.94, 2.48, 0.008), waveWallMat, 5.935, 1.248, 0.326); // Droite fenêtre
+      addS1Mesh(new THREE.BoxGeometry(0.80, 1.39, 0.008), waveWallMat, 5.065, 0.703, 0.326); // Sous fenêtre
+      addS1Mesh(new THREE.BoxGeometry(0.80, 0.34, 0.008), waveWallMat, 5.065, 2.320, 0.326); // Au-dessus fenêtre
+
+      // Mur Ouest (x = 4,096) & Mur Est (x = 6,404) en faïence blanche satinée
+      addS1Mesh(new THREE.BoxGeometry(0.008, 2.48, 1.94), glossyWhiteTileMat, 4.096, 1.248, 1.30);
+      addS1Mesh(new THREE.BoxGeometry(0.008, 2.48, 1.94), glossyWhiteTileMat, 6.404, 1.248, 1.30);
+
+      // -----------------------------------------------------------------------
+      // 2. MUR OUEST (x = 4,09) : MEUBLE DOUBLE VASQUE VERT SAUGE + LANIÈRES CUIR + MIROIR ROND
+      // -----------------------------------------------------------------------
+      {
+        const vZ = 1.50, vLen = 1.24, vD = 0.45;
+        const vX = 4.10 + vD * 0.5;
+
+        // Caisson suspendu vert sauge mat (y = 0,34..0,78) avec 2 grands tiroirs horizontaux
+        addS1Mesh(new THREE.BoxGeometry(vD, 0.44, vLen), sageCabinetMat, vX, 0.56, vZ);
+        addS1Mesh(new THREE.BoxGeometry(0.018, 0.210, vLen - 0.01), sageCabinetMat, vX + vD * 0.5 + 0.005, 0.450, vZ);
+        addS1Mesh(new THREE.BoxGeometry(0.018, 0.210, vLen - 0.01), sageCabinetMat, vX + vD * 0.5 + 0.005, 0.672, vZ);
+        addS1Mesh(new THREE.BoxGeometry(0.010, 0.008, vLen - 0.01), darkSlotMat,    vX + vD * 0.5 + 0.008, 0.561, vZ);
+
+        // Poignées lanières souples en cuir camel (2 tiroirs centrés)
+        [0.525, 0.735].forEach(py => {
+          const strap = new THREE.Mesh(new THREE.TorusGeometry(0.036, 0.011, 8, 14, Math.PI), leatherPullMat);
+          strap.position.set(vX + vD * 0.5 + 0.016, py, vZ);
+          strap.rotation.set(0, Math.PI / 2, Math.PI / 2);
+          strap.scale.set(1.5, 0.62, 0.75);
+          strap.castShadow = true;
+          sdb1Group.add(strap);
+          // 2 petits rivets métalliques
+          [-0.044, 0.044].forEach(dz => {
+            addS1Mesh(new THREE.SphereGeometry(0.006, 6, 6), mat.chrome, vX + vD * 0.5 + 0.018, py, vZ + dz);
+          });
+        });
+
+        // Plan double vasque blanc moulé épais (y = 0,78..0,90)
+        addS1Mesh(new THREE.BoxGeometry(vD + 0.025, 0.118, vLen + 0.02), ceramicWhiteMat, vX + 0.010, 0.840, vZ);
+        // 2 cuves rectangulaires légèrement creusées + bondes chromées + 2 mitigeurs chromés
+        const basinShadeMat = new THREE.MeshStandardMaterial({ color: 0xe6e8eb, roughness: 0.25 });
+        [vZ - 0.31, vZ + 0.31].forEach(bz => {
+          addS1Mesh(new THREE.BoxGeometry(0.30, 0.012, 0.48), basinShadeMat, vX + 0.03, 0.896, bz);
+          addS1Mesh(new THREE.CylinderGeometry(0.018, 0.018, 0.008, 12), mat.chrome, vX + 0.02, 0.903, bz);
+          // Mitigeur chromé plat moderne
+          addS1Mesh(new THREE.CylinderGeometry(0.020, 0.022, 0.135, 12), mat.chrome, 4.18, 0.966, bz);
+          addS1Mesh(new THREE.BoxGeometry(0.115, 0.020, 0.032), mat.chrome, 4.23, 1.005, bz);
+          addS1Mesh(new THREE.BoxGeometry(0.075, 0.012, 0.026), mat.chrome, 4.20, 1.042, bz, 0, 0, 0.16);
+        });
+
+        // Petits accessoires sur le plan double vasque (gobelets blancs, brosses à dents, pot bois, distributeur & savon rose)
+        addS1Mesh(new THREE.CylinderGeometry(0.032, 0.028, 0.095, 12), ceramicWhiteMat, 4.18, 0.948, vZ - 0.17);
+        addS1Mesh(new THREE.CylinderGeometry(0.006, 0.006, 0.145, 6), new THREE.MeshStandardMaterial({ color: 0xd63638, roughness: 0.4 }), 4.18, 0.99, vZ - 0.19, 0.15, 0, 0.10);
+        addS1Mesh(new THREE.CylinderGeometry(0.006, 0.006, 0.140, 6), new THREE.MeshStandardMaterial({ color: 0x3b72b5, roughness: 0.4 }), 4.17, 0.99, vZ - 0.15, -0.14, 0, 0.08);
+        addS1Mesh(new THREE.CylinderGeometry(0.034, 0.034, 0.095, 12), birchWoodMat,    4.18, 0.948, vZ + 0.00);
+        addS1Mesh(new THREE.CylinderGeometry(0.032, 0.028, 0.095, 12), ceramicWhiteMat, 4.18, 0.948, vZ + 0.14);
+        addS1Mesh(new THREE.CylinderGeometry(0.026, 0.028, 0.120, 12), ceramicWhiteMat, 4.17, 0.960, vZ + 0.50);
+        addS1Mesh(new THREE.SphereGeometry(0.030, 10, 8), new THREE.MeshStandardMaterial({ color: 0xe6889f, roughness: 0.55 }), 4.20, 0.916, vZ - 0.48);
+
+        // Grand miroir rond à cadre métallique noir fin (Ø 0,92 m) au-dessus du meuble double vasque
+        const mirR = 0.46;
+        const mirGrp = new THREE.Group();
+        mirGrp.position.set(4.112, 1.56, vZ);
+        mirGrp.rotation.y = Math.PI / 2;
+        sdb1Group.add(mirGrp);
+        const mirRing = new THREE.Mesh(new THREE.TorusGeometry(mirR, 0.014, 10, 44), blackFrameMat);
+        mirRing.castShadow = true;
+        const mirDisc = new THREE.Mesh(new THREE.CircleGeometry(mirR - 0.008, 44), mirrorRoundMat);
+        mirDisc.position.z = 0.004;
+        mirGrp.add(mirRing, mirDisc);
+
+        // Petite applique murale boule blanche en haut à droite du miroir rond (s'allume en mode Nuit)
+        const globeLampMat = new THREE.MeshStandardMaterial({
+          color: 0xfdfcf8,
+          emissive: 0xffe4b2,
+          emissiveIntensity: 0.35,
+          roughness: 0.28
+        });
+        carNightGlowMats.push({ mat: globeLampMat, day: 0.35, night: 2.5 });
+        addS1Mesh(new THREE.CylinderGeometry(0.022, 0.026, 0.055, 10), whiteMetalMat, 4.13, 1.98, 0.98, 0, 0, Math.PI / 2);
+        addS1Mesh(new THREE.SphereGeometry(0.038, 12, 10), globeLampMat, 4.17, 1.98, 0.98);
+      }
+
+      // -----------------------------------------------------------------------
+      // 3. DEUX MARCHEPIEDS EN BOIS NATUREL (TYPE IKEA BEKVÄM) DEVANT LE MEUBLE VERT
+      // -----------------------------------------------------------------------
+      function addWoodenStepStool(x, z, rotY) {
+        const st = new THREE.Group();
+        st.position.set(x, 0.008, z);
+        st.rotation.y = rotY; // +X local = face avant (marche basse vers l'intérieur de la pièce)
+        sdb1Group.add(st);
+
+        // 4 pieds en bois massif (avant plus courts pour la marche basse, arrière droits jusqu'en haut)
+        // Pieds arrière (-X = côté meuble)
+        [-0.155, 0.155].forEach(sz => {
+          addS1Mesh(new THREE.BoxGeometry(0.034, 0.46, 0.034), birchWoodMat, -0.115, 0.23, sz, 0, 0, -0.05, st);
+          // Montants intermédiaires soutenant l'avant de la marche haute
+          addS1Mesh(new THREE.BoxGeometry(0.032, 0.46, 0.032), birchWoodMat,  0.075, 0.23, sz, 0, 0,  0.06, st);
+          // Montants avant soutenant la marche basse (y = 0..0,24)
+          addS1Mesh(new THREE.BoxGeometry(0.030, 0.24, 0.030), birchWoodMat,  0.175, 0.12, sz, 0, 0,  0.08, st);
+          // Traverses latérales liant la marche basse et le haut
+          addS1Mesh(new THREE.BoxGeometry(0.28, 0.030, 0.024), birchWoodMat,  0.030, 0.22, sz, 0, 0,  0, st);
+          addS1Mesh(new THREE.BoxGeometry(0.18, 0.032, 0.024), birchWoodMat, -0.020, 0.42, sz, 0, 0,  0, st);
+        });
+        // Marche basse avant (+X, y = 0,24)
+        addS1Mesh(new THREE.BoxGeometry(0.135, 0.022, 0.37), birchWoodMat, 0.135, 0.242, 0, 0, 0, 0, st);
+        // Plateau supérieur bois (y = 0,47) avec encoche ovale centrale sombre
+        addS1Mesh(new THREE.BoxGeometry(0.235, 0.024, 0.39), birchWoodMat, -0.015, 0.470, 0, 0, 0, 0, st);
+        addS1Mesh(new THREE.BoxGeometry(0.024, 0.026, 0.105), darkSlotMat, -0.015, 0.471, 0, 0, 0, 0, st);
+      }
+
+      addWoodenStepStool(4.74, 1.24,  0.02);
+      addWoodenStepStool(4.74, 1.77, -0.06);
+
+      // -----------------------------------------------------------------------
+      // 4. MUR NORD (z = 0,32) : SÈCHE-SERVIETTES BLANC + SERVIETTES + PLANTE SUSPENDUE
+      // -----------------------------------------------------------------------
+      {
+        const radX = 4.38, radZ = 0.382, radW = 0.44;
+        // 2 montants verticaux blancs + 18 barreaux horizontaux groupés par étages
+        [-radW * 0.5, radW * 0.5].forEach(dx => {
+          addS1Mesh(new THREE.CylinderGeometry(0.015, 0.015, 1.44, 10), whiteMetalMat, radX + dx, 1.18, radZ);
+        });
+        [
+          0.52, 0.57, 0.62, 0.67,
+          0.79, 0.84, 0.89, 0.94, 0.99,
+          1.12, 1.17, 1.22, 1.27, 1.32,
+          1.46, 1.52, 1.58, 1.64, 1.78, 1.84
+        ].forEach(ry => {
+          addS1Mesh(new THREE.CylinderGeometry(0.0085, 0.0085, radW, 8), whiteMetalMat, radX, ry, radZ, 0, 0, Math.PI / 2);
+        });
+        // Boîtier de commande blanc en bas à droite du radiateur
+        addS1Mesh(new THREE.BoxGeometry(0.065, 0.055, 0.042), whiteMetalMat, radX + 0.14, 0.42, radZ - 0.01);
+
+        // Serviettes drapées fidèles aux photos :
+        const towelWhiteMat  = new THREE.MeshStandardMaterial({ color: 0xf1efe9, roughness: 0.94 });
+        const towelStarMat   = new THREE.MeshStandardMaterial({ color: 0xc9beaf, roughness: 0.95 });
+        const towelPurpleMat = new THREE.MeshStandardMaterial({ color: 0x72517d, roughness: 0.94 });
+        const towelPinkMat   = new THREE.MeshStandardMaterial({ color: 0xe6c8cc, roughness: 0.95 });
+        const towelBrownMat  = new THREE.MeshStandardMaterial({ color: 0x7a5733, roughness: 0.95 });
+
+        // Gauche : serviette violette dessous + cape de bain blanche à capuche & étoile beige dessus
+        addS1Mesh(new THREE.CylinderGeometry(0.045, 0.052, 0.96, 10), towelPurpleMat, radX - 0.18, 0.96, radZ + 0.025);
+        const whiteCape = addS1Mesh(new THREE.CylinderGeometry(0.058, 0.072, 0.78, 12), towelWhiteMat, radX - 0.19, 1.42, radZ + 0.048, 0, 0, 0.04);
+        whiteCape.scale.set(1.15, 1.0, 0.68);
+        addS1Mesh(new THREE.OctahedronGeometry(0.042, 0), towelStarMat, radX - 0.19, 1.24, radZ + 0.095, 0, 0, 0.4);
+
+        // Milieu bas : serviette rose pâle pliée sur barreau intermédiaire
+        addS1Mesh(new THREE.BoxGeometry(0.165, 0.44, 0.052), towelPinkMat, radX - 0.01, 1.04, radZ + 0.036, 0.04, 0, 0.03);
+
+        // Droite : grande serviette / cape de bain marron chaud à capuche descendant bas
+        const brownMain = addS1Mesh(new THREE.CylinderGeometry(0.068, 0.088, 1.32, 12), towelBrownMat, radX + 0.19, 1.18, radZ + 0.054, 0, 0, -0.02);
+        brownMain.scale.set(1.22, 1.0, 0.65);
+        addS1Mesh(new THREE.SphereGeometry(0.076, 10, 8), towelBrownMat, radX + 0.19, 1.85, radZ + 0.046); // Capuche en haut
+      }
+
+      // Petite plante verte retombante en suspension macramé sous le côté gauche de la fenêtre (x = 4,74)
+      {
+        const plantGrp = new THREE.Group();
+        plantGrp.position.set(4.74, 1.22, 0.40);
+        sdb1Group.add(plantGrp);
+
+        const cordMat = new THREE.MeshStandardMaterial({ color: 0xded6c6, roughness: 0.9 });
+        const potMat  = new THREE.MeshStandardMaterial({ color: 0x9c825f, roughness: 0.88 });
+        const vineMats = [
+          new THREE.MeshStandardMaterial({ color: 0x5c8f38, roughness: 0.72 }),
+          new THREE.MeshStandardMaterial({ color: 0x73a845, roughness: 0.68 }),
+          new THREE.MeshStandardMaterial({ color: 0x49782b, roughness: 0.75 })
+        ];
+
+        // 3 cordelettes macramé montant jusqu'à la poignée/cadre de la fenêtre
+        [[-0.045, 0.02], [0.045, 0.02], [0, -0.04]].forEach(([dx, dz]) => {
+          const p0 = new THREE.Vector3(dx, 0.04, dz);
+          const p1 = new THREE.Vector3(0, 0.30, -0.03);
+          const cord = new THREE.Mesh(new THREE.CylinderGeometry(0.003, 0.003, p0.distanceTo(p1), 5), cordMat);
+          cord.position.copy(p0).add(p1).multiplyScalar(0.5);
+          cord.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), p1.clone().sub(p0).normalize());
+          plantGrp.add(cord);
+        });
+        addS1Mesh(new THREE.CylinderGeometry(0.056, 0.044, 0.095, 12), potMat, 0, 0, 0, 0, 0, 0, plantGrp);
+
+        // Chute fournie de feuillage vert lumineux retombant
+        let pSeed = 9031;
+        const pRand = () => { pSeed = (pSeed * 1664525 + 1013904223) >>> 0; return pSeed / 4294967296; };
+        for (let t = 0; t < 16; t++) {
+          const a = (t / 16) * Math.PI * 2;
+          const rad = 0.045 + pRand() * 0.045;
+          const drop = 0.14 + pRand() * 0.16;
+          for (let k = 0; k < 5; k++) {
+            const frac = k / 4;
+            addS1Mesh(
+              new THREE.DodecahedronGeometry(0.017 + pRand() * 0.008, 0),
+              vineMats[(t + k) % 3],
+              Math.cos(a) * rad * (1 + frac * 0.35),
+              0.045 - frac * drop,
+              Math.sin(a) * rad * (0.7 + frac * 0.35) + 0.012,
+              0, 0, 0, plantGrp
+            );
+          }
+        }
+      }
+
+      // -----------------------------------------------------------------------
+      // 5. BAIGNOIRE BLANCHE ENCASTRÉE + TABLIER VAGUES 3D + JOUETS DE BAIN + TAPIS BLANC
+      // -----------------------------------------------------------------------
+      {
+        const tX0 = 4.94, tX1 = 6.395, tZ0 = 0.33, tZ1 = 1.09;
+        const tW = tX1 - tX0, tD = tZ1 - tZ0, tH = 0.555;
+        const tCX = (tX0 + tX1) * 0.5;
+        const tCZ = (tZ0 + tZ1) * 0.5;
+        const tubInMat = new THREE.MeshStandardMaterial({ color: 0xeef0f2, roughness: 0.22 });
+
+        // Tablier avant carrelé vagues 3D blanches + joue gauche blanche + plage périphérique blanche
+        addS1Mesh(new THREE.BoxGeometry(tW, tH, 0.085), waveWallMat, tCX, 0.008 + tH * 0.5, tZ1 - 0.042);
+        addS1Mesh(new THREE.BoxGeometry(0.14, tH, tD), ceramicWhiteMat, tX0 + 0.07, 0.008 + tH * 0.5, tCZ);
+        addS1Mesh(new THREE.BoxGeometry(0.12, tH, tD), ceramicWhiteMat, tX1 - 0.06, 0.008 + tH * 0.5, tCZ);
+        addS1Mesh(new THREE.BoxGeometry(tW, tH, 0.105), ceramicWhiteMat, tCX, 0.008 + tH * 0.5, tZ0 + 0.052);
+        // Rebord supérieur lisse blanc + fond de cuve creux + dossier incliné côté gauche
+        addS1Mesh(new THREE.BoxGeometry(tW, 0.036, 0.095), ceramicWhiteMat, tCX, 0.008 + tH - 0.018, tZ1 - 0.047);
+        addS1Mesh(new THREE.BoxGeometry(tW - 0.22, 0.14, tD - 0.18), tubInMat, tCX + 0.01, 0.08, tCZ);
+        addS1Mesh(new THREE.BoxGeometry(0.16, 0.44, tD - 0.20), ceramicWhiteMat, tX0 + 0.18, 0.32, tCZ, 0, 0, 0.24); // Dossier incliné
+        // Mitigeur bain-douche chromé sur le mur Est au pied de la baignoire
+        addS1Mesh(new THREE.BoxGeometry(0.07, 0.045, 0.22), mat.chrome, tX1 - 0.04, 0.74, tCZ);
+        addS1Mesh(new THREE.BoxGeometry(0.14, 0.025, 0.032), mat.chrome, tX1 - 0.08, 0.73, tCZ);
+
+        // Bouteille rose (gel douche / shampoing enfant) sur le coin gauche de la baignoire
+        const pinkBottleMat = new THREE.MeshStandardMaterial({ color: 0xe89eb0, roughness: 0.32 });
+        addS1Mesh(new THREE.CylinderGeometry(0.026, 0.032, 0.145, 12), pinkBottleMat, tX0 + 0.07, 0.008 + tH + 0.072, tZ0 + 0.10);
+        addS1Mesh(new THREE.CylinderGeometry(0.014, 0.020, 0.045, 10), ceramicWhiteMat, tX0 + 0.07, 0.008 + tH + 0.165, tZ0 + 0.10);
+
+        // Petits animaux jouets de bain (lion marron, éléphant gris, zèbre) + rangée de 4 petits canards blancs sur le rebord Nord
+        const rimY = 0.008 + tH;
+        const toyZ = tZ0 + 0.05;
+        // Lion marron
+        const lionMat = new THREE.MeshStandardMaterial({ color: 0x9b642c, roughness: 0.65 });
+        addS1Mesh(new THREE.BoxGeometry(0.055, 0.036, 0.026), lionMat, 5.44, rimY + 0.022, toyZ);
+        addS1Mesh(new THREE.SphereGeometry(0.022, 8, 8), new THREE.MeshStandardMaterial({ color: 0x6b3e18, roughness: 0.7 }), 5.47, rimY + 0.038, toyZ);
+        // Éléphant gris
+        const eleMat = new THREE.MeshStandardMaterial({ color: 0x7b828a, roughness: 0.68 });
+        addS1Mesh(new THREE.BoxGeometry(0.050, 0.036, 0.028), eleMat, 5.56, rimY + 0.020, toyZ);
+        // Zèbre blanc/noir
+        addS1Mesh(new THREE.BoxGeometry(0.055, 0.042, 0.024), ceramicWhiteMat, 5.64, rimY + 0.024, toyZ);
+        addS1Mesh(new THREE.BoxGeometry(0.012, 0.044, 0.026), blackFrameMat,   5.64, rimY + 0.024, toyZ);
+        // 4 mini canards blancs alignés à droite
+        const duckBeakMat = new THREE.MeshStandardMaterial({ color: 0xf0a070, roughness: 0.5 });
+        for (let d = 0; d < 4; d++) {
+          const dx = 5.75 + d * 0.056;
+          addS1Mesh(new THREE.SphereGeometry(0.019, 8, 6), ceramicWhiteMat, dx, rimY + 0.017, toyZ);
+          addS1Mesh(new THREE.SphereGeometry(0.013, 8, 6), ceramicWhiteMat, dx, rimY + 0.036, toyZ + 0.006);
+          addS1Mesh(new THREE.ConeGeometry(0.006, 0.012, 5), duckBeakMat, dx, rimY + 0.035, toyZ + 0.019, Math.PI / 2, 0, 0);
+        }
+
+        // Tapis de bain moelleux blanc/crème posé au sol devant la baignoire
+        const fluffyMat = new THREE.MeshStandardMaterial({ map: createFluffyWhiteMatTex(), roughness: 0.97 });
+        addS1Mesh(new THREE.BoxGeometry(0.80, 0.018, 0.54), fluffyMat, 5.48, 0.016, 1.44);
+      }
+
+      // -----------------------------------------------------------------------
+      // 6. CÔTÉ DROIT (MUR EST x = 6,40) : COLONNE CARRELÉE & PORTE VITRÉE SABLÉE + FLACONS
+      // -----------------------------------------------------------------------
+      {
+        const colD = 0.21, colX = 6.40 - colD * 0.5;
+        // Retour vertical carrelé blanc brillant au pied de la baignoire (z = 1,09..1,23)
+        addS1Mesh(new THREE.BoxGeometry(colD + 0.03, 2.48, 0.14), glossyWhiteTileMat, colX - 0.015, 1.248, 1.16);
+        // Caisson intérieur blanc & étagère à produits (y = 1,52)
+        addS1Mesh(new THREE.BoxGeometry(colD, 2.48, 0.025), whiteMetalMat, colX, 1.248, 2.15);
+        addS1Mesh(new THREE.BoxGeometry(colD - 0.02, 0.024, 0.92), ceramicWhiteMat, colX, 1.52, 1.69);
+        addS1Mesh(new THREE.BoxGeometry(colD - 0.02, 0.024, 0.92), ceramicWhiteMat, colX, 1.02, 1.69);
+
+        // Porte vitrée encadrée chrome/alu (face -X) : verre dépoli en bas, verre clair en haut
+        const doorX = 6.40 - colD - 0.006;
+        addS1Mesh(new THREE.BoxGeometry(0.022, 2.46, 0.026), mat.chrome, doorX, 1.24, 1.24);
+        addS1Mesh(new THREE.BoxGeometry(0.022, 2.46, 0.026), mat.chrome, doorX, 1.24, 2.14);
+        addS1Mesh(new THREE.BoxGeometry(0.022, 0.026, 0.92), mat.chrome, doorX, 2.46, 1.69);
+        addS1Mesh(new THREE.BoxGeometry(0.022, 0.026, 0.92), mat.chrome, doorX, 0.025, 1.69);
+        const frostedPane = new THREE.Mesh(new THREE.BoxGeometry(0.008, 1.48, 0.88), frostedDoorMat);
+        frostedPane.position.set(doorX, 0.77, 1.69);
+        const clearPane = new THREE.Mesh(new THREE.BoxGeometry(0.008, 0.94, 0.88), clearGlassDoorMat);
+        clearPane.position.set(doorX, 1.98, 1.69);
+        sdb1Group.add(frostedPane, clearPane);
+
+        // Flacons de soin bébé/famille rangés sur l'étagère supérieure visible derrière la vitre (y = 1,53)
+        const shY = 1.532;
+        // Flacon bleu-vert
+        addS1Mesh(new THREE.CylinderGeometry(0.028, 0.028, 0.16, 10), new THREE.MeshStandardMaterial({ color: 0x9ec5c8, roughness: 0.4 }), colX + 0.01, shY + 0.08, 1.36);
+        // Flacon rose/jaune
+        addS1Mesh(new THREE.CylinderGeometry(0.026, 0.030, 0.14, 10), new THREE.MeshStandardMaterial({ color: 0xf0c975, roughness: 0.4 }), colX + 0.01, shY + 0.07, 1.48);
+        addS1Mesh(new THREE.CylinderGeometry(0.018, 0.022, 0.04, 10), new THREE.MeshStandardMaterial({ color: 0xe27b94, roughness: 0.4 }), colX + 0.01, shY + 0.16, 1.48);
+        // Grand flacon pompe Mustela (blanc + base violette + pompe bleue)
+        addS1Mesh(new THREE.BoxGeometry(0.068, 0.21, 0.072), ceramicWhiteMat, colX + 0.01, shY + 0.105, 1.66);
+        addS1Mesh(new THREE.BoxGeometry(0.070, 0.028, 0.074), new THREE.MeshStandardMaterial({ color: 0x5c3a82, roughness: 0.45 }), colX + 0.01, shY + 0.014, 1.66);
+        addS1Mesh(new THREE.BoxGeometry(0.024, 0.038, 0.050), new THREE.MeshStandardMaterial({ color: 0x264b8a, roughness: 0.4 }), colX + 0.01, shY + 0.228, 1.66);
+        // Flacon pompe Nivea (blanc + étiquette bleu marine)
+        addS1Mesh(new THREE.BoxGeometry(0.065, 0.19, 0.068), ceramicWhiteMat, colX + 0.01, shY + 0.095, 1.84);
+        addS1Mesh(new THREE.BoxGeometry(0.068, 0.055, 0.042), new THREE.MeshStandardMaterial({ color: 0x1e3f78, roughness: 0.4 }), colX + 0.01, shY + 0.105, 1.84);
+        addS1Mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.045, 8), ceramicWhiteMat, colX + 0.01, shY + 0.21, 1.84);
+      }
+
+      // -----------------------------------------------------------------------
+      // 7. CHAMBRANLE BOIS CLAIR DE LA PORTE À GALANDAGE (z = 2,275) & SPOT LED PLAFOND
+      // -----------------------------------------------------------------------
+      {
+        const trimW = 0.072, trimT = 0.015, doorH = 2.04;
+        const x0 = 5.38, x1 = 6.21, xMid = (x0 + x1) * 0.5, zFace = 2.272;
+        addS1Mesh(new THREE.BoxGeometry(trimW, doorH + trimW, trimT), naturalOakTrimMat, x0 - trimW * 0.5, 0.008 + (doorH + trimW) * 0.5, zFace);
+        addS1Mesh(new THREE.BoxGeometry(trimW, doorH + trimW, trimT), naturalOakTrimMat, x1 + trimW * 0.5, 0.008 + (doorH + trimW) * 0.5, zFace);
+        addS1Mesh(new THREE.BoxGeometry((x1 - x0) + trimW * 2, trimW, trimT), naturalOakTrimMat, xMid, 0.008 + doorH + trimW * 0.5, zFace);
+
+        // Spot LED encastré au plafond (s'allume en mode Nuit)
+        const s1SpotMat = new THREE.MeshStandardMaterial({
+          color: 0xffffff,
+          emissive: 0xffe8c2,
+          emissiveIntensity: 0.35,
+          roughness: 0.2
+        });
+        carNightGlowMats.push({ mat: s1SpotMat, day: 0.35, night: 2.8 });
+        const trim = new THREE.Mesh(new THREE.CylinderGeometry(0.052, 0.052, 0.008, 14), whiteMetalMat);
+        trim.position.set(5.22, 2.495, 1.32);
+        const lens = new THREE.Mesh(new THREE.CylinderGeometry(0.034, 0.034, 0.010, 12), s1SpotMat);
+        lens.position.set(5.22, 2.493, 1.32);
+        sdb1Group.add(trim, lens);
+      }
+    }
+
+    buildBains1Interior();
+
+    // Sanitaires WC 1 & WC 2
     addFurnBox(0.38, 0.42, 0.56, 6.95, 0.21, 0.64, mCeramic);
     addFurnBox(0.38, 0.42, 0.56, 13.15, 0.21, 7.22, mCeramic);
 
