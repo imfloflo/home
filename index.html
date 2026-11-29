@@ -103,6 +103,14 @@
     body.measure-mode canvas {
       cursor: crosshair !important;
     }
+    body.fps-mode #canvas-container,
+    body.fps-mode canvas {
+      cursor: grab;
+    }
+    body.fps-mode.fps-dragging #canvas-container,
+    body.fps-mode.fps-dragging canvas {
+      cursor: grabbing;
+    }
     .measure-label {
       position: absolute;
       transform: translate(-50%, -100%);
@@ -214,6 +222,16 @@
           </button>
           <button data-cam="interior" class="cam-btn col-span-2 px-2.5 py-2 rounded-xl text-xs font-medium bg-slate-800/80 hover:bg-slate-700/90 border border-slate-700 text-slate-100 hover:border-orange-400/60 transition text-center">
             Zoom Intérieur (Décrochage, WC &amp; Suite)
+          </button>
+          <button
+            id="btn-fps-mode"
+            type="button"
+            class="col-span-2 flex items-center justify-center gap-2 px-2.5 py-2.5 rounded-xl text-xs font-semibold bg-emerald-600/25 hover:bg-emerald-600/40 border border-emerald-400/50 text-emerald-200 transition active:scale-95 shadow-sm"
+          >
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M13 7a4 4 0 11-8 0 4 4 0 018 0zM9 14a6 6 0 00-6 6v1h12v-1a6 6 0 00-6-6zm12-3l-3-3m0 0l-3 3m3-3v12" />
+            </svg>
+            <span id="btn-fps-label">Visite 1re personne (Clavier)</span>
           </button>
         </div>
       </section>
@@ -465,23 +483,19 @@
         </div>
 
         <label class="flex items-center justify-between cursor-pointer text-[11px] text-slate-200 font-medium pt-0.5">
-          <span>Inclure le socle terrain &amp; terrasse</span>
+          <span>Inclure terrasse &amp; socle terrain</span>
           <input type="checkbox" id="export-include-terrain" class="toggle-input sr-only" />
           <span class="toggle-switch"></span>
         </label>
 
-        <!-- Lecture en direct des dimensions plateau + alerte 250×250 mm -->
-        <div class="rounded-xl bg-slate-900/90 border border-slate-700/70 px-3 py-2 space-y-1.5">
+        <div class="rounded-xl bg-slate-900/90 border border-slate-700/70 px-3 py-2 space-y-1">
           <div class="flex items-center justify-between text-[11px]">
-            <span class="text-slate-400">Plateau (L×l×H) :</span>
-            <span id="print-dims" class="font-mono font-semibold text-amber-300">-- × -- × -- mm</span>
+            <span class="text-slate-400">Plateau (X×Y×Z) :</span>
+            <span id="print-dims" class="font-mono font-semibold text-amber-200">-- × -- × -- mm</span>
           </div>
-          <div id="bed-warning" class="hidden text-[10px] font-medium px-2 py-1 rounded-lg bg-rose-500/20 text-rose-200 border border-rose-500/40 flex items-center gap-1.5">
-            <svg class="w-3.5 h-3.5 shrink-0 text-rose-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z" />
-            </svg>
-            <span>Dépasse un plateau standard 250 × 250 mm</span>
-          </div>
+          <p id="bed-warning" class="hidden text-[10px] text-amber-400 font-medium leading-snug">
+            Attention : dépasse un plateau standard 250 × 250 mm (réduisez l'échelle ou décochez le terrain).
+          </p>
         </div>
 
         <div class="grid grid-cols-2 gap-2 pt-0.5">
@@ -493,7 +507,7 @@
             <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5 5-5M12 15V3" />
             </svg>
-            Télécharger .STL
+            .STL
           </button>
           <button
             id="btn-export-3mf"
@@ -503,21 +517,83 @@
             <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5 5-5M12 15V3" />
             </svg>
-            Télécharger .3MF
+            .3MF
           </button>
         </div>
         <p class="text-[10px] text-slate-400 leading-relaxed">
-          Solides fermés uniquement (sans vitrages, mobilier ni accessoires). Recentré en X/Y et posé sur Z = 0,00 mm.
+          Solides fermés uniquement (sans vitrages, mobilier, voitures ni guirlande). Orienté Z-up, posé à Z=0 mm.
         </p>
       </section>
     </div>
 
+    <!-- Pied de panneau aide souris -->
     <div class="px-3.5 py-2 border-t border-slate-700/60 bg-slate-950/60 text-[10px] text-slate-400 flex items-center justify-between">
-      <span>Clic gauche : Rotation</span>
+      <span>Clic G : Rotation</span>
       <span>Molette : Zoom</span>
-      <span>Clic droit : Déplacer</span>
+      <span>Clic D : Pan</span>
     </div>
   </aside>
+
+  <!-- Barre flottante de visite en première personne (affichée uniquement en mode FPS) -->
+  <div
+    id="fps-hud"
+    class="hidden fixed bottom-3 left-1/2 -translate-x-1/2 z-30 w-[calc(100vw-1.5rem)] max-w-[660px] glass-dark rounded-2xl px-3.5 py-2.5 space-y-2"
+  >
+    <div class="flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-2 min-w-0">
+        <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse shrink-0"></span>
+        <span class="text-xs font-bold text-slate-50 truncate">Visite 1re personne</span>
+        <span id="fps-zone-badge" class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-slate-800 text-emerald-300 border border-emerald-500/30">
+          Entrée
+        </span>
+      </div>
+      <div class="flex items-center gap-1.5">
+        <button
+          id="btn-fps-lock"
+          type="button"
+          title="Verrouiller la souris pour regarder autour librement"
+          class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 transition active:scale-95"
+        >
+          Souris libre
+        </button>
+        <button
+          id="btn-fps-exit"
+          type="button"
+          class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-rose-500/20 hover:bg-rose-500/35 border border-rose-400/50 text-rose-200 transition active:scale-95"
+        >
+          Quitter (Échap)
+        </button>
+      </div>
+    </div>
+
+    <!-- Téléportation rapide dans les pièces & extérieurs -->
+    <div class="flex flex-wrap items-center gap-1">
+      <span class="text-[10px] text-slate-400 mr-1">Aller à :</span>
+      <button type="button" data-fps-spot="entree"   class="fps-spot-btn px-2 py-1 rounded-lg text-[10px] font-medium bg-slate-800/90 hover:bg-emerald-600/35 border border-slate-700 text-slate-200 transition">Entrée</button>
+      <button type="button" data-fps-spot="salon"    class="fps-spot-btn px-2 py-1 rounded-lg text-[10px] font-medium bg-slate-800/90 hover:bg-emerald-600/35 border border-slate-700 text-slate-200 transition">Pièce de vie</button>
+      <button type="button" data-fps-spot="ch1"      class="fps-spot-btn px-2 py-1 rounded-lg text-[10px] font-medium bg-slate-800/90 hover:bg-emerald-600/35 border border-slate-700 text-slate-200 transition">Ch. 1</button>
+      <button type="button" data-fps-spot="ch2"      class="fps-spot-btn px-2 py-1 rounded-lg text-[10px] font-medium bg-slate-800/90 hover:bg-emerald-600/35 border border-slate-700 text-slate-200 transition">Ch. 2</button>
+      <button type="button" data-fps-spot="ch3"      class="fps-spot-btn px-2 py-1 rounded-lg text-[10px] font-medium bg-slate-800/90 hover:bg-emerald-600/35 border border-slate-700 text-slate-200 transition">Ch. 3</button>
+      <button type="button" data-fps-spot="bureau"   class="fps-spot-btn px-2 py-1 rounded-lg text-[10px] font-medium bg-slate-800/90 hover:bg-emerald-600/35 border border-slate-700 text-slate-200 transition">Bureau</button>
+      <button type="button" data-fps-spot="terrasse" class="fps-spot-btn px-2 py-1 rounded-lg text-[10px] font-medium bg-slate-800/90 hover:bg-emerald-600/35 border border-slate-700 text-slate-200 transition">Terrasse</button>
+      <button type="button" data-fps-spot="cour"     class="fps-spot-btn px-2 py-1 rounded-lg text-[10px] font-medium bg-slate-800/90 hover:bg-emerald-600/35 border border-slate-700 text-slate-200 transition">Cour &amp; Garage</button>
+    </div>
+
+    <!-- Aide clavier + mini pavé tactile/cliquable -->
+    <div class="flex flex-wrap items-center justify-between gap-2 pt-1.5 border-t border-slate-700/60 text-[10px] text-slate-300">
+      <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
+        <span><kbd class="px-1.5 py-0.5 rounded bg-slate-800 border border-slate-600 font-mono text-amber-300">Z Q S D</kbd> / <kbd class="px-1.5 py-0.5 rounded bg-slate-800 border border-slate-600 font-mono text-amber-300">↑ ↓</kbd> Marcher</span>
+        <span><kbd class="px-1.5 py-0.5 rounded bg-slate-800 border border-slate-600 font-mono text-amber-300">← →</kbd> ou <span class="text-amber-300 font-semibold">Souris</span> Regarder</span>
+        <span><kbd class="px-1.5 py-0.5 rounded bg-slate-800 border border-slate-600 font-mono text-amber-300">Maj</kbd> Courir</span>
+      </div>
+      <div class="flex items-center gap-1">
+        <button type="button" data-fps-pad="turnLeft"  class="fps-pad-btn w-7 h-7 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-100 font-bold text-xs active:bg-emerald-500 active:text-slate-950" title="Tourner à gauche">↶</button>
+        <button type="button" data-fps-pad="forward"   class="fps-pad-btn w-7 h-7 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-100 font-bold text-xs active:bg-emerald-500 active:text-slate-950" title="Avancer">↑</button>
+        <button type="button" data-fps-pad="backward"  class="fps-pad-btn w-7 h-7 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-100 font-bold text-xs active:bg-emerald-500 active:text-slate-950" title="Reculer">↓</button>
+        <button type="button" data-fps-pad="turnRight" class="fps-pad-btn w-7 h-7 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-100 font-bold text-xs active:bg-emerald-500 active:text-slate-950" title="Tourner à droite">↷</button>
+      </div>
+    </div>
+  </div>
 
   <!-- Toast de notification -->
   <div
@@ -667,7 +743,9 @@
       [14.1, 2.4, 8.6],  // Patio couvert
       [15.8, 2.2, 2.2],  // Chambre 3
       [2.2, 2.2, 2.0],   // Chambre 1
-      [6.0, 2.1, 11.2]   // Ambiance terrasse façade Sud
+      [6.0, 2.1, 11.2],  // Ambiance terrasse façade Sud
+      [9.1, 2.2, 2.0],   // Chambre 2
+      [12.7, 2.2, 2.2]   // Bureau
     ].forEach(([lx, ly, lz]) => {
       const pt = new THREE.PointLight(0xffb664, 0.0, 16, 1.7);
       pt.position.set(lx, ly, lz);
@@ -1139,7 +1217,23 @@
         roughness: 0.91,
         metalness: 0.01
       }),
-      intWall: new THREE.MeshStandardMaterial({ color: 0xf8f7f4, roughness: 0.90 }),
+      // Murs et plafond intérieurs en peinture blanc mat lisse (avec léger rebond lumineux en mode Jour)
+      intWall: new THREE.MeshStandardMaterial({
+        color: 0xfbfbfa,
+        roughness: 0.95,
+        metalness: 0.0,
+        emissive: 0xfafaf8,
+        emissiveIntensity: 0.15
+      }),
+      intCeiling: new THREE.MeshStandardMaterial({
+        color: 0xfcfcfc,
+        roughness: 0.96,
+        metalness: 0.0,
+        emissive: 0xf8f9fa,
+        emissiveIntensity: 0.36,
+        transparent: false,
+        opacity: 1.0
+      }),
       doorLeaf: new THREE.MeshStandardMaterial({ color: 0xebe6dd, roughness: 0.65 }),
       slab: new THREE.MeshStandardMaterial({ color: 0xd8d4cc, roughness: 0.88 }),
       floorLiving: new THREE.MeshStandardMaterial({ map: interiorTileTex, roughness: 0.62, metalness: 0.04 }),
@@ -1175,6 +1269,11 @@
       terraceEdge: new THREE.MeshStandardMaterial({ color: 0xbcb5a8, roughness: 0.85 }),
       foundation: new THREE.MeshStandardMaterial({ color: 0x878b90, roughness: 0.92 })
     };
+    const extWallMats = [mat.extWall, mat.intWall];
+    carNightGlowMats.push(
+      { mat: mat.intWall,    day: 0.15, night: 0.03 },
+      { mat: mat.intCeiling, day: 0.36, night: 0.05 }
+    );
 
     // =========================================================================
     // 5. GROUPES HIÉRARCHIQUES & MARQUAGE IMPRESSION 3D
@@ -1259,6 +1358,10 @@
       g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
       g.setAttribute('normal', new THREE.Float32BufferAttribute(norm, 3));
       g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+      // Groupe 0 : face extérieure & tranches (crépis) ; Groupe 1 : face intérieure (blanc mat lisse)
+      g.addGroup(0, 6, 0);
+      g.addGroup(6, 6, 1);
+      g.addGroup(12, 24, 0);
       return g;
     }
 
@@ -1535,19 +1638,19 @@
       for (const op of ops) {
         if (op.s0 > cursor + 0.004) {
           const a = getPairAt(cursor), b = getPairAt(op.s0);
-          const m = new THREE.Mesh(createMiteredPrism(a.o, b.o, a.i, b.i, 0, WALL_HEIGHT), mat.extWall);
+          const m = new THREE.Mesh(createMiteredPrism(a.o, b.o, a.i, b.i, 0, WALL_HEIGHT), extWallMats);
           tagPrintable(m, 'Corps_Maison', '#F3F1EC');
           bodyGroup.add(m);
         }
 
         const opA = getPairAt(op.s0), opB = getPairAt(op.s1);
         if (op.y0 > 0.004) {
-          const sill = new THREE.Mesh(createMiteredPrism(opA.o, opB.o, opA.i, opB.i, 0, op.y0), mat.extWall);
+          const sill = new THREE.Mesh(createMiteredPrism(opA.o, opB.o, opA.i, opB.i, 0, op.y0), extWallMats);
           tagPrintable(sill, 'Corps_Maison', '#F3F1EC');
           bodyGroup.add(sill);
         }
         if (op.y1 < WALL_HEIGHT - 0.004) {
-          const lintel = new THREE.Mesh(createMiteredPrism(opA.o, opB.o, opA.i, opB.i, op.y1, WALL_HEIGHT), mat.extWall);
+          const lintel = new THREE.Mesh(createMiteredPrism(opA.o, opB.o, opA.i, opB.i, op.y1, WALL_HEIGHT), extWallMats);
           tagPrintable(lintel, 'Corps_Maison', '#F3F1EC');
           bodyGroup.add(lintel);
         }
@@ -1558,7 +1661,7 @@
 
       if (segLen > cursor + 0.004) {
         const a = getPairAt(cursor), b = getPairAt(segLen);
-        const m = new THREE.Mesh(createMiteredPrism(a.o, b.o, a.i, b.i, 0, WALL_HEIGHT), mat.extWall);
+        const m = new THREE.Mesh(createMiteredPrism(a.o, b.o, a.i, b.i, 0, WALL_HEIGHT), extWallMats);
         tagPrintable(m, 'Corps_Maison', '#F3F1EC');
         bodyGroup.add(m);
       }
@@ -1847,6 +1950,34 @@
     const roofSoffitMesh = new THREE.Mesh(roofSoffitGeom, mat.roofSoffit);
     tagPrintable(roofSoffitMesh, 'Toiture', '#383E42');
     roofGroup.add(roofSoffitMesh);
+
+    // Plafond intérieur blanc mat lisse à 2,50 m (orienté vers le bas, strictement à l'intérieur des murs,
+    // sans modifier la sous-face extérieure RAL 7016 du patio et exclu de l'export 3D)
+    {
+      const ceilPoly = innerPoly.map((pt, idx) => pt.clone().lerp(outerPoly[idx], 0.12));
+      const ceilShapePts = ceilPoly.map(p => new THREE.Vector2(p.x, p.y));
+      const ceilTris = THREE.ShapeUtils.triangulateShape(ceilShapePts, []);
+      const ceilPos = [], ceilNorm = [], ceilUV = [];
+      const downCeil = new THREE.Vector3(0, -1, 0);
+      const Y_CEIL = 2.502;
+
+      for (const [i0, i1, i2] of ceilTris) {
+        addOrientedTri(
+          ceilPos, ceilNorm, ceilUV,
+          new THREE.Vector3(ceilPoly[i0].x, Y_CEIL, ceilPoly[i0].y),
+          new THREE.Vector3(ceilPoly[i1].x, Y_CEIL, ceilPoly[i1].y),
+          new THREE.Vector3(ceilPoly[i2].x, Y_CEIL, ceilPoly[i2].y),
+          downCeil, 0.25, true
+        );
+      }
+      const ceilGeom = new THREE.BufferGeometry();
+      ceilGeom.setAttribute('position', new THREE.Float32BufferAttribute(ceilPos, 3));
+      ceilGeom.setAttribute('normal', new THREE.Float32BufferAttribute(ceilNorm, 3));
+      ceilGeom.setAttribute('uv', new THREE.Float32BufferAttribute(ceilUV, 2));
+      const intCeilingMesh = new THREE.Mesh(ceilGeom, mat.intCeiling);
+      intCeilingMesh.receiveShadow = true;
+      roofGroup.add(intCeilingMesh);
+    }
 
     // Tuiles faîtières & arêtiers en relief
     [
@@ -9136,7 +9267,7 @@
     let roofMode = 'show';
     let targetRoofY = 0;
     let targetRoofOp = 1.0;
-    const roofMats = [mat.roofTiles, mat.roofRidge, mat.roofSoffit, mat.gutterAlu];
+    const roofMats = [mat.roofTiles, mat.roofRidge, mat.roofSoffit, mat.gutterAlu, mat.intCeiling];
 
     function setRoofMode(mode) {
       roofMode = mode;
@@ -9169,6 +9300,9 @@
     function goToCamera(key) {
       const p = camPresets[key];
       if (!p) return;
+      if (typeof fpsActive !== 'undefined' && fpsActive) {
+        exitFirstPersonMode(false);
+      }
       camAnim = {
         sPos: camera.position.clone(),
         ePos: p.pos.clone(),
@@ -9957,6 +10091,9 @@ ${itemsXML.join('\n')}
     }
 
     btnMeasureToggle.addEventListener('click', () => {
+      if (!measureActive && typeof fpsActive !== 'undefined' && fpsActive) {
+        exitFirstPersonMode(true);
+      }
       measureActive = !measureActive;
       if (!measureActive) {
         hoverMarker.visible = false;
@@ -10075,6 +10212,10 @@ ${itemsXML.join('\n')}
 
     window.addEventListener('keydown', e => {
       if (e.key !== 'Escape') return;
+      if (fpsActive) {
+        exitFirstPersonMode(true);
+        return;
+      }
       if (pendingPointA) {
         cancelPendingMeasure();
       } else if (measureActive) {
@@ -10083,6 +10224,376 @@ ${itemsXML.join('\n')}
         syncMeasureUI();
       }
     });
+
+    // =========================================================================
+    // 17C. MODE VISITE PREMIÈRE PERSONNE (FPS CLAVIER ZQSD / WASD / FLÈCHES)
+    // =========================================================================
+    let fpsActive = false;
+    let fpsYaw = 0;
+    let fpsPitch = 0;
+    let fpsEyeY = 1.65;
+    let fpsDragging = false;
+    let fpsLastPtr = null;
+    let fpsSavedOrbit = null;
+
+    const FPS_EYE_HEIGHT = 1.65;
+    const FPS_WALK_SPEED = 2.65; // m/s (marche naturelle en intérieur)
+    const FPS_RUN_SPEED  = 5.40; // m/s (avec touche Maj)
+    const FPS_TURN_SPEED = 1.85; // rad/s (flèches gauche/droite)
+
+    const fpsKeys = {
+      forward: false,
+      backward: false,
+      left: false,
+      right: false,
+      turnLeft: false,
+      turnRight: false,
+      sprint: false
+    };
+
+    const btnFpsMode   = document.getElementById('btn-fps-mode');
+    const btnFpsLabel  = document.getElementById('btn-fps-label');
+    const fpsHudEl     = document.getElementById('fps-hud');
+    const fpsZoneBadge = document.getElementById('fps-zone-badge');
+    const btnFpsLock   = document.getElementById('btn-fps-lock');
+    const btnFpsExit   = document.getElementById('btn-fps-exit');
+
+    const outerPolyPairs = outerPoly.map(p => [p.x, p.y]);
+
+    function pointInPoly2D(px, pz, poly) {
+      let inside = false;
+      for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+        const xi = poly[i][0], zi = poly[i][1];
+        const xj = poly[j][0], zj = poly[j][1];
+        const intersect = ((zi > pz) !== (zj > pz)) &&
+          (px < (xj - xi) * (pz - zi) / (zj - zi + 1e-12) + xi);
+        if (intersect) inside = !inside;
+      }
+      return inside;
+    }
+
+    function getFpsGroundHeight(px, pz) {
+      if (pointInPoly2D(px, pz, outerPolyPairs)) return 0.008;
+      if (pointInPoly2D(px, pz, terracePoly))    return -0.020;
+      return getTerrainHeight(px, pz);
+    }
+
+    function detectFpsZoneLabel(px, pz) {
+      if (pointInPoly2D(px, pz, outerPolyPairs)) {
+        // Recherche de la pièce la plus proche parmi les 14 pièces référencées
+        let best = 'Intérieur';
+        let bestD2 = Infinity;
+        for (const r of roomSpecs) {
+          const dx = px - r.pos.x;
+          const dz = pz - r.pos.z;
+          const d2 = dx * dx + dz * dz;
+          if (d2 < bestD2) {
+            bestD2 = d2;
+            best = r.name;
+          }
+        }
+        return best;
+      }
+      if (pointInPoly2D(px, pz, terracePoly)) return 'Terrasse';
+      const { u } = planToUV(px, pz);
+      if (u > 43.2) return 'Avenue de V';
+      if (u >= 14.3) return 'Allée cailloux';
+      if (u >= 6.2) return 'Cour & Garage';
+      return 'Jardin';
+    }
+
+    const courStartPt = uvToPlan(15.2, 11.4);
+    const courLookPt  = uvToPlan(8.5, 4.8);
+    const fpsSpots = {
+      entree:   { px: 11.45, pz: 5.10, lookX: 4.50,  lookZ: 6.10,  pitch: -0.03 },
+      salon:    { px: 4.90,  pz: 5.55, lookX: 8.60,  lookZ: 7.40,  pitch: -0.04 },
+      ch1:      { px: 3.15,  pz: 2.55, lookX: 0.45,  lookZ: 1.75,  pitch: -0.08 },
+      ch2:      { px: 8.20,  pz: 2.75, lookX: 9.85,  lookZ: 1.00,  pitch: -0.08 },
+      ch3:      { px: 16.55, pz: 3.30, lookX: 14.70, lookZ: 2.00,  pitch: -0.06 },
+      bureau:   { px: 11.85, pz: 2.75, lookX: 13.70, lookZ: 1.15,  pitch: -0.08 },
+      terrasse: { px: 5.80,  pz: 11.65, lookX: 11.20, lookZ: 8.20, pitch:  0.02 },
+      cour:     { px: courStartPt.x, pz: courStartPt.y, lookX: courLookPt.x, lookZ: courLookPt.y, pitch: 0.03 }
+    };
+
+    function teleportFpsTo(spotKey) {
+      const sp = fpsSpots[spotKey];
+      if (!sp) return;
+      const gH = getFpsGroundHeight(sp.px, sp.pz);
+      fpsEyeY = gH + FPS_EYE_HEIGHT;
+      camera.position.set(
+        sp.px + worldRoot.position.x,
+        fpsEyeY,
+        sp.pz + worldRoot.position.z
+      );
+      fpsYaw = Math.atan2(-(sp.lookX - sp.px), -(sp.lookZ - sp.pz));
+      fpsPitch = sp.pitch || 0;
+      camera.rotation.order = 'YXZ';
+      camera.rotation.set(fpsPitch, fpsYaw, 0);
+      fpsZoneBadge.textContent = detectFpsZoneLabel(sp.px, sp.pz);
+    }
+
+    function clearFpsKeys() {
+      for (const k in fpsKeys) fpsKeys[k] = false;
+    }
+
+    function syncFpsUI() {
+      if (fpsActive) {
+        document.body.classList.add('fps-mode');
+        fpsHudEl.classList.remove('hidden');
+        btnFpsMode.className = 'col-span-2 flex items-center justify-center gap-2 px-2.5 py-2.5 rounded-xl text-xs font-bold bg-emerald-500 hover:bg-emerald-400 border border-emerald-300 text-slate-950 transition active:scale-95 shadow-md';
+        btnFpsLabel.textContent = 'Quitter la visite 1re personne';
+      } else {
+        document.body.classList.remove('fps-mode', 'fps-dragging');
+        fpsHudEl.classList.add('hidden');
+        btnFpsMode.className = 'col-span-2 flex items-center justify-center gap-2 px-2.5 py-2.5 rounded-xl text-xs font-semibold bg-emerald-600/25 hover:bg-emerald-600/40 border border-emerald-400/50 text-emerald-200 transition active:scale-95 shadow-sm';
+        btnFpsLabel.textContent = 'Visite 1re personne (Clavier)';
+      }
+      const locked = (document.pointerLockElement === renderer.domElement);
+      btnFpsLock.textContent = locked ? 'Souris verrouillée (Échap)' : 'Souris libre';
+      btnFpsLock.className = locked
+        ? 'px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-emerald-500 text-slate-950 border border-emerald-300 transition'
+        : 'px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 transition active:scale-95';
+    }
+
+    function enterFirstPersonMode(spotKey = 'entree') {
+      if (measureActive) {
+        measureActive = false;
+        hoverMarker.visible = false;
+        cancelPendingMeasure();
+      }
+      camAnim = null;
+
+      if (!fpsActive) {
+        fpsSavedOrbit = {
+          pos: camera.position.clone(),
+          target: controls.target.clone()
+        };
+      }
+
+      // Affiche la toiture si elle était masquée afin d'avoir un rendu immersif en intérieur
+      if (roofMode === 'hide') setRoofMode('show');
+
+      fpsActive = true;
+      controls.enabled = false;
+      clearFpsKeys();
+
+      camera.fov = 66;
+      camera.near = 0.05;
+      camera.updateProjectionMatrix();
+
+      teleportFpsTo(spotKey);
+      syncFpsUI();
+
+      // Repli automatique du panneau sur petits écrans pour dégager la vue
+      if (window.innerWidth < 1024 && sidebarOpen) {
+        sidebarOpen = false;
+        syncSidebar();
+      }
+      showToast('Visite 1re personne : Z/Q/S/D ou flèches pour marcher, souris pour regarder.');
+    }
+
+    function exitFirstPersonMode(restoreOrbit = true) {
+      if (!fpsActive) return;
+      fpsActive = false;
+      fpsDragging = false;
+      fpsLastPtr = null;
+      clearFpsKeys();
+
+      try {
+        if (document.pointerLockElement === renderer.domElement) {
+          document.exitPointerLock();
+        }
+      } catch (err) {
+        // Ignoré si le navigateur restreint pointerLock
+      }
+
+      camera.fov = 40;
+      camera.near = 0.1;
+      camera.updateProjectionMatrix();
+      controls.enabled = true;
+
+      if (restoreOrbit && fpsSavedOrbit) {
+        camAnim = {
+          sPos: camera.position.clone(),
+          ePos: fpsSavedOrbit.pos.clone(),
+          sTgt: camera.position.clone().add(new THREE.Vector3(-Math.sin(fpsYaw), 0, -Math.cos(fpsYaw)).multiplyScalar(3.5)),
+          eTgt: fpsSavedOrbit.target.clone(),
+          t: 0
+        };
+      }
+      syncFpsUI();
+    }
+
+    function setFpsKeyState(e, isDown) {
+      if (!fpsActive) return;
+      const tag = document.activeElement && document.activeElement.tagName;
+      if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA') return;
+
+      const code = e.code;
+      const key  = (e.key || '').toLowerCase();
+      let handled = false;
+
+      if (code === 'KeyW' || code === 'ArrowUp' || key === 'z' || key === 'w') {
+        fpsKeys.forward = isDown; handled = true;
+      } else if (code === 'KeyS' || code === 'ArrowDown' || key === 's') {
+        fpsKeys.backward = isDown; handled = true;
+      } else if (code === 'KeyA' || key === 'q' || key === 'a') {
+        fpsKeys.left = isDown; handled = true;
+      } else if (code === 'KeyD' || key === 'd') {
+        fpsKeys.right = isDown; handled = true;
+      } else if (code === 'ArrowLeft') {
+        fpsKeys.turnLeft = isDown; handled = true;
+      } else if (code === 'ArrowRight') {
+        fpsKeys.turnRight = isDown; handled = true;
+      } else if (code === 'ShiftLeft' || code === 'ShiftRight') {
+        fpsKeys.sprint = isDown; handled = true;
+      }
+
+      if (handled) e.preventDefault();
+    }
+
+    window.addEventListener('keydown', e => setFpsKeyState(e, true));
+    window.addEventListener('keyup',   e => setFpsKeyState(e, false));
+    window.addEventListener('blur', clearFpsKeys);
+
+    // Rotation de la vue à la souris (glisser sur le canvas ou mode Souris libre / Pointer Lock)
+    renderer.domElement.addEventListener('pointerdown', e => {
+      if (!fpsActive || e.button !== 0) return;
+      if (document.pointerLockElement === renderer.domElement) return;
+      fpsDragging = true;
+      fpsLastPtr = { x: e.clientX, y: e.clientY };
+      document.body.classList.add('fps-dragging');
+    });
+
+    window.addEventListener('pointerup', () => {
+      if (!fpsDragging) return;
+      fpsDragging = false;
+      fpsLastPtr = null;
+      document.body.classList.remove('fps-dragging');
+    });
+
+    window.addEventListener('pointermove', e => {
+      if (!fpsActive) return;
+      const maxPitch = Math.PI * 0.44;
+
+      if (document.pointerLockElement === renderer.domElement) {
+        fpsYaw   -= e.movementX * 0.0024;
+        fpsPitch  = THREE.MathUtils.clamp(fpsPitch - e.movementY * 0.0024, -maxPitch, maxPitch);
+        return;
+      }
+
+      if (fpsDragging && fpsLastPtr) {
+        const dx = e.clientX - fpsLastPtr.x;
+        const dy = e.clientY - fpsLastPtr.y;
+        fpsLastPtr = { x: e.clientX, y: e.clientY };
+        fpsYaw   -= dx * 0.0042;
+        fpsPitch  = THREE.MathUtils.clamp(fpsPitch - dy * 0.0036, -maxPitch, maxPitch);
+      }
+    });
+
+    document.addEventListener('pointerlockchange', () => {
+      if (fpsActive) syncFpsUI();
+    });
+
+    btnFpsMode.addEventListener('click', () => {
+      if (fpsActive) exitFirstPersonMode(true);
+      else enterFirstPersonMode('entree');
+    });
+
+    btnFpsExit.addEventListener('click', () => exitFirstPersonMode(true));
+
+    btnFpsLock.addEventListener('click', () => {
+      if (!fpsActive) return;
+      try {
+        if (document.pointerLockElement === renderer.domElement) {
+          document.exitPointerLock();
+        } else if (renderer.domElement.requestPointerLock) {
+          const p = renderer.domElement.requestPointerLock();
+          if (p && typeof p.catch === 'function') {
+            p.catch(() => showToast('Utilisez clic-glisser sur la scène pour regarder autour.'));
+          }
+        }
+      } catch (err) {
+        showToast('Utilisez clic-glisser sur la scène pour regarder autour.');
+      }
+    });
+
+    document.querySelectorAll('.fps-spot-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        if (!fpsActive) enterFirstPersonMode(btn.dataset.fpsSpot);
+        else teleportFpsTo(btn.dataset.fpsSpot);
+      });
+    });
+
+    // Pavé directionnel cliquable / tactile dans le HUD FPS
+    document.querySelectorAll('.fps-pad-btn').forEach(btn => {
+      const action = btn.dataset.fpsPad;
+      const press = (e) => { e.preventDefault(); fpsKeys[action] = true; };
+      const release = () => { fpsKeys[action] = false; };
+      btn.addEventListener('pointerdown', press);
+      btn.addEventListener('pointerup', release);
+      btn.addEventListener('pointerleave', release);
+      btn.addEventListener('pointercancel', release);
+    });
+
+    let fpsLabelTick = 0;
+
+    function updateFirstPerson(dt) {
+      // Rotation au clavier (flèches gauche / droite)
+      if (fpsKeys.turnLeft)  fpsYaw += FPS_TURN_SPEED * dt;
+      if (fpsKeys.turnRight) fpsYaw -= FPS_TURN_SPEED * dt;
+
+      // Vecteurs de déplacement dans le plan horizontal
+      const fwdX = -Math.sin(fpsYaw);
+      const fwdZ = -Math.cos(fpsYaw);
+      const rightX = Math.cos(fpsYaw);
+      const rightZ = -Math.sin(fpsYaw);
+
+      let moveX = 0, moveZ = 0;
+      if (fpsKeys.forward)  { moveX += fwdX;   moveZ += fwdZ; }
+      if (fpsKeys.backward) { moveX -= fwdX;   moveZ -= fwdZ; }
+      if (fpsKeys.right)    { moveX += rightX; moveZ += rightZ; }
+      if (fpsKeys.left)     { moveX -= rightX; moveZ -= rightZ; }
+
+      const moveLen = Math.hypot(moveX, moveZ);
+      if (moveLen > 1e-4) {
+        const speed = fpsKeys.sprint ? FPS_RUN_SPEED : FPS_WALK_SPEED;
+        const step = (speed * dt) / moveLen;
+        let nextPx = (camera.position.x - worldRoot.position.x) + moveX * step;
+        let nextPz = (camera.position.z - worldRoot.position.z) + moveZ * step;
+
+        // Garde le visiteur à l'intérieur des limites cadastrales du terrain
+        const uv = planToUV(nextPx, nextPz);
+        const clampedU = THREE.MathUtils.clamp(uv.u, -20.8, 46.2);
+        const minV = clampedU > 15.8 ? 16.9 : -2.5;
+        const maxV = clampedU > 14.3 ? 22.7 : 22.8;
+        const clampedV = THREE.MathUtils.clamp(uv.v, minV, maxV);
+        if (clampedU !== uv.u || clampedV !== uv.v) {
+          const clamped = uvToPlan(clampedU, clampedV);
+          nextPx = clamped.x;
+          nextPz = clamped.y;
+        }
+
+        camera.position.x = nextPx + worldRoot.position.x;
+        camera.position.z = nextPz + worldRoot.position.z;
+      }
+
+      // Adaptation fluide de la hauteur des yeux (intérieur, terrasse, cour & allée en pente)
+      const curPx = camera.position.x - worldRoot.position.x;
+      const curPz = camera.position.z - worldRoot.position.z;
+      const targetEyeY = getFpsGroundHeight(curPx, curPz) + FPS_EYE_HEIGHT;
+      fpsEyeY += (targetEyeY - fpsEyeY) * Math.min(1, dt * 12);
+      camera.position.y = fpsEyeY;
+
+      camera.rotation.order = 'YXZ';
+      camera.rotation.set(fpsPitch, fpsYaw, 0);
+
+      fpsLabelTick += dt;
+      if (fpsLabelTick > 0.18) {
+        fpsLabelTick = 0;
+        fpsZoneBadge.textContent = detectFpsZoneLabel(curPx, curPz);
+      }
+    }
 
     function animate() {
       requestAnimationFrame(animate);
@@ -10106,16 +10617,20 @@ ${itemsXML.join('\n')}
       // Mise à jour continue de l'animation lumineuse Govee Pro
       updateGoveeLights(dt);
 
-      // Animation fluide des vues caméra
-      if (camAnim) {
-        camAnim.t = Math.min(1, camAnim.t + 0.045);
-        const ease = 1 - Math.pow(1 - camAnim.t, 3);
-        camera.position.lerpVectors(camAnim.sPos, camAnim.ePos, ease);
-        controls.target.lerpVectors(camAnim.sTgt, camAnim.eTgt, ease);
-        if (camAnim.t >= 1) camAnim = null;
+      if (fpsActive) {
+        updateFirstPerson(dt);
+      } else {
+        // Animation fluide des vues caméra
+        if (camAnim) {
+          camAnim.t = Math.min(1, camAnim.t + 0.045);
+          const ease = 1 - Math.pow(1 - camAnim.t, 3);
+          camera.position.lerpVectors(camAnim.sPos, camAnim.ePos, ease);
+          controls.target.lerpVectors(camAnim.sTgt, camAnim.eTgt, ease);
+          if (camAnim.t >= 1) camAnim = null;
+        }
+        controls.update();
       }
 
-      controls.update();
       renderer.render(scene, camera);
       updateAllLabels();
       updateMeasureLabels();
