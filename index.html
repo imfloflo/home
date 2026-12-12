@@ -8942,6 +8942,195 @@
     addFenceLineUV(15.9, 16.6, 43.2, 16.6, 12);  // Longueur allée parcelles 286 & 93 jusqu'à la route (côté Est)
     addFenceLineUV(14.3, 23.1, 43.2, 23.1, 12);  // Même grillage de l'autre côté de l'allée jusqu'à la route (côté Ouest)
 
+    // 6b. Mât en aluminium à boule dorée & drapeau français animé au vent dans l'angle du chemin d'accès
+    let accessFlagAnim = null;
+    {
+      const flagPosPlan = uvToPlan(15.84, 16.78); // Collé dans l'angle intérieur du chemin d'accès contre le grillage gauche
+      const flagGroundY = getTerrainHeight(flagPosPlan.x, flagPosPlan.y);
+
+      const flagpoleGroup = new THREE.Group();
+      flagpoleGroup.position.set(flagPosPlan.x, flagGroundY, flagPosPlan.y);
+      envGroup.add(flagpoleGroup);
+
+      const poleHeight = 5.85;
+      const poleAluMat = new THREE.MeshStandardMaterial({
+        color: 0xd4dae2,
+        roughness: 0.28,
+        metalness: 0.78
+      });
+      const poleRingMat = new THREE.MeshStandardMaterial({
+        color: 0x3b424c,
+        roughness: 0.50,
+        metalness: 0.45
+      });
+      const goldFinialMat = new THREE.MeshStandardMaterial({
+        color: 0xd8a634,
+        roughness: 0.20,
+        metalness: 0.88
+      });
+      const halyardMat = new THREE.MeshStandardMaterial({
+        color: 0xe9edf2,
+        roughness: 0.82
+      });
+
+      // Fourreau de scellement discret au sol
+      const socket = new THREE.Mesh(new THREE.CylinderGeometry(0.052, 0.058, 0.08, 14), poleRingMat);
+      socket.position.y = 0.03;
+      socket.castShadow = true;
+      socket.receiveShadow = true;
+      flagpoleGroup.add(socket);
+
+      // Mât télescopique en 4 sections d'aluminium anodisé
+      const poleSections = [
+        { y0: 0.00, y1: 1.55, rBot: 0.033, rTop: 0.031 },
+        { y0: 1.55, y1: 3.05, rBot: 0.029, rTop: 0.027 },
+        { y0: 3.05, y1: 4.50, rBot: 0.025, rTop: 0.0235 },
+        { y0: 4.50, y1: poleHeight, rBot: 0.022, rTop: 0.020 }
+      ];
+      poleSections.forEach((sec, idx) => {
+        const h = sec.y1 - sec.y0;
+        const tube = new THREE.Mesh(
+          new THREE.CylinderGeometry(sec.rTop, sec.rBot, h, 14),
+          poleAluMat
+        );
+        tube.position.y = sec.y0 + h * 0.5;
+        tube.castShadow = true;
+        tube.receiveShadow = true;
+        flagpoleGroup.add(tube);
+
+        if (idx > 0) {
+          const collar = new THREE.Mesh(
+            new THREE.CylinderGeometry(sec.rBot + 0.003, sec.rBot + 0.004, 0.045, 14),
+            poleRingMat
+          );
+          collar.position.y = sec.y0;
+          flagpoleGroup.add(collar);
+        }
+      });
+
+      // Pommeau sphérique doré au sommet du mât + petite bague collerette
+      const finialCollar = new THREE.Mesh(new THREE.CylinderGeometry(0.024, 0.021, 0.03, 12), goldFinialMat);
+      finialCollar.position.y = poleHeight + 0.015;
+      const finialBall = new THREE.Mesh(new THREE.SphereGeometry(0.046, 16, 14), goldFinialMat);
+      finialBall.position.y = poleHeight + 0.068;
+      finialBall.castShadow = true;
+      flagpoleGroup.add(finialCollar, finialBall);
+
+      // Orientation du drapeau flottant vers la droite / l'allée (comme sur la photo)
+      const flagOrientY = -3 * Math.PI / 4 + 0.22;
+      const flagHolder = new THREE.Group();
+      flagHolder.rotation.y = flagOrientY;
+      flagpoleGroup.add(flagHolder);
+
+      // Drisse blanche le long du mât + taquet d'amarrage
+      const rope = new THREE.Mesh(new THREE.CylinderGeometry(0.0032, 0.0032, poleHeight - 1.35, 6), halyardMat);
+      rope.position.set(0.032, 1.35 + (poleHeight - 1.35) * 0.5, 0);
+      flagHolder.add(rope);
+
+      const cleat = new THREE.Mesh(new THREE.BoxGeometry(0.032, 0.11, 0.016), poleAluMat);
+      cleat.position.set(0.036, 1.42, 0);
+      flagHolder.add(cleat);
+
+      // Texture tricolore française (Bleu, Blanc, Rouge) avec gaine de guindant et fine trame tissu
+      function createFrenchFlagTexture() {
+        const w = 512, h = 340;
+        const c = document.createElement('canvas');
+        c.width = w; c.height = h;
+        const ctx = c.getContext('2d');
+
+        // 3 bandes verticales officielles Bleu / Blanc / Rouge
+        const third = w / 3;
+        ctx.fillStyle = '#0b4fa2'; // Bleu lumineux fidèle à la photo
+        ctx.fillRect(0, 0, Math.ceil(third), h);
+        ctx.fillStyle = '#f3f5f8'; // Blanc tissu
+        ctx.fillRect(Math.floor(third), 0, Math.ceil(third), h);
+        ctx.fillStyle = '#cf232b'; // Rouge tricolore vif
+        ctx.fillRect(Math.floor(third * 2), 0, w - Math.floor(third * 2), h);
+
+        // Renfort blanc (guindant) côté mât
+        ctx.fillStyle = '#e7eaee';
+        ctx.fillRect(0, 0, 14, h);
+        ctx.fillStyle = 'rgba(0,0,0,0.12)';
+        ctx.fillRect(14, 0, 2, h);
+
+        // Micro-trame textile tissée + fines coutures d'ourlet
+        ctx.fillStyle = 'rgba(255,255,255,0.035)';
+        for (let y = 0; y < h; y += 3) ctx.fillRect(0, y, w, 1);
+        ctx.fillStyle = 'rgba(0,0,0,0.03)';
+        for (let x = 0; x < w; x += 4) ctx.fillRect(x, 0, 1, h);
+
+        ctx.strokeStyle = 'rgba(0,0,0,0.08)';
+        ctx.lineWidth = 2;
+        ctx.strokeRect(4, 4, w - 8, h - 8);
+
+        const tex = new THREE.CanvasTexture(c);
+        tex.colorSpace = THREE.SRGBColorSpace;
+        tex.anisotropy = 8;
+        return tex;
+      }
+
+      const flagW = 1.50;
+      const flagH = 1.00;
+      const flagGeom = new THREE.PlaneGeometry(flagW, flagH, 26, 14);
+      flagGeom.translate(flagW * 0.5, 0, 0); // Bord gauche (x = 0) fixé contre le mât
+
+      const basePosArr = new Float32Array(flagGeom.attributes.position.array);
+      const flagMat = new THREE.MeshStandardMaterial({
+        map: createFrenchFlagTexture(),
+        roughness: 0.78,
+        metalness: 0.02,
+        side: THREE.DoubleSide
+      });
+
+      const flagMesh = new THREE.Mesh(flagGeom, flagMat);
+      const flagCenterY = poleHeight - flagH * 0.5 - 0.14;
+      flagMesh.position.set(0.034, flagCenterY, 0);
+      flagMesh.castShadow = true;
+      flagMesh.receiveShadow = true;
+      flagHolder.add(flagMesh);
+
+      // Deux anneaux de fixation haut & bas reliant le drapeau au mât
+      [flagCenterY + flagH * 0.48, flagCenterY - flagH * 0.48].forEach(ry => {
+        const ring = new THREE.Mesh(new THREE.TorusGeometry(0.026, 0.004, 6, 14), halyardMat);
+        ring.rotation.x = Math.PI / 2;
+        ring.position.set(0.008, ry, 0);
+        flagHolder.add(ring);
+      });
+
+      accessFlagAnim = { geom: flagGeom, basePos: basePosArr, flagW, flagH };
+    }
+
+    function updateAccessFlag(timeSec) {
+      if (!accessFlagAnim || !envGroup.visible) return;
+      const { geom, basePos, flagW, flagH } = accessFlagAnim;
+      const posAttr = geom.attributes.position;
+      const arr = posAttr.array;
+
+      for (let i = 0; i < posAttr.count; i++) {
+        const i3 = i * 3;
+        const bx = basePos[i3];
+        const by = basePos[i3 + 1];
+        const u = bx / flagW;                 // 0 au mât -> 1 au bord libre
+        const v = (by / flagH) + 0.5;         // 0 en bas -> 1 en haut
+        const env = Math.pow(u, 1.15);        // Ancré fermement sur le mât
+
+        // Double onde de vent fluide + léger flottement vertical et retombée gravitaire naturelle
+        const wave1 = Math.sin(u * 6.2 - timeSec * 4.4 + v * 1.1) * 0.115;
+        const wave2 = Math.sin(u * 11.5 - timeSec * 6.8 - v * 1.6) * 0.036;
+        const zOff = (wave1 + wave2) * env;
+
+        const sag = -0.095 * u * u;
+        const flutterY = Math.cos(u * 5.0 - timeSec * 3.9 + v * 1.8) * 0.024 * env;
+        const xPull = -0.055 * env * (0.5 + 0.5 * Math.sin(u * 4.0 - timeSec * 3.8));
+
+        arr[i3]     = bx + xPull;
+        arr[i3 + 1] = by + sag + flutterY;
+        arr[i3 + 2] = zOff;
+      }
+      posAttr.needsUpdate = true;
+      geom.computeVertexNormals();
+    }
+
     // 7. Végétation réaliste : grand cèdre côté Est + petits arbustes dans les massifs galets
     const trunkMat = new THREE.MeshStandardMaterial({ color: 0x614734, roughness: 0.92 });
     const leafMat1 = new THREE.MeshStandardMaterial({ color: 0x3d6338, roughness: 0.86 });
@@ -10616,6 +10805,9 @@ ${itemsXML.join('\n')}
 
       // Mise à jour continue de l'animation lumineuse Govee Pro
       updateGoveeLights(dt);
+
+      // Animation au vent du drapeau français dans l'angle du chemin d'accès
+      updateAccessFlag(nowSec);
 
       if (fpsActive) {
         updateFirstPerson(dt);
